@@ -75,6 +75,8 @@ Parse the CSV in the page and draw it on a canvas, or open the file in a spreads
 - Callbacks get batches at a high rate. Append to a list. Write the file or draw outside the callback.
 - Use `ts` for timing between samples, not `Date.now()`.
 - Lower sensitivity (`G2`, `DPS125`) gives more resolution. Raise it for fast, strong motion so values do not clip.
+- Do not vibrate during sensor streaming. If the app later adds haptics, read the Haptics section in `tap-build-an-app` and get the human's approval first.
+- Standby on framed firmware: `tap-standby`. Raw IMU data keeps streaming in standby if that feature is enabled.
 
 ## Docs
 

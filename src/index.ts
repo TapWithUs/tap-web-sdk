@@ -5,6 +5,14 @@ export { connect, connectToDevice, getPermittedDevices, isTapSDKWeb2 } from './c
 export type { ConnectedTapSDK, ConnectOptions } from './connect';
 export { TapSDKWeb } from './TapSDKWeb';
 export { TapSDKWeb2 } from './TapSDKWeb2';
+export type { AirGestureEventCallback, AirGestureEventOptions } from './TapSDKWeb2';
+export {
+    GesturePostprocessor,
+    COOLDOWN_MS,
+    HOLD_RELEASE_MS,
+    SWIPE_LOCKOUT_MS,
+} from './gesturePostprocessor';
+export type { GesturePostprocessorOptions, GesturePostprocessorStep } from './gesturePostprocessor';
 export {
     detectProtocol,
     detectProtocolFromCharacteristics,

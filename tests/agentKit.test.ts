@@ -25,7 +25,7 @@ describe('agent kit', () => {
         }
     });
 
-    it('has the eight skills', () => {
+    it('has the nine skills', () => {
         expect(skills.map((path) => path.split('/').pop()).sort()).toEqual([
             'tap-build-an-app',
             'tap-dpad',
@@ -33,6 +33,7 @@ describe('agent kit', () => {
             'tap-imu-motion',
             'tap-knob',
             'tap-raw-sensors',
+            'tap-standby',
             'tap-tapping',
             'tap-vision-models',
         ]);
@@ -151,17 +152,20 @@ describe('reconnect guidance', () => {
 });
 
 describe('KnobTracker', () => {
-    it('counts steps, wraps roll, and releases', () => {
-        const knob = new KnobTracker(2, 4);
+    it('defaults to 2 deg, clockwise increases, wraps roll, and releases', () => {
+        const knob = new KnobTracker();
+        expect(knob.stepDeg).toBe(2);
+        expect(knob.clockwiseIncreases).toBe(true);
         expect(knob.onRoll(10)).toBe(0);
         expect(knob.onGesture(111)).toBe('start');
         expect(knob.active).toBe(1);
         expect(knob.onRoll(10)).toBe(0);
-        expect([11, 12, 15, 9].map((roll) => knob.onRoll(roll))).toEqual([0, 1, 1, -2]);
+        // Positive roll is counterclockwise, so the default direction decreases the value.
+        expect([11, 12, 15, 9].map((roll) => knob.onRoll(roll))).toEqual([0, -1, -1, 2]);
         expect(knob.onGesture(110)).toBe('start');
         expect(knob.active).toBe(0);
         expect(knob.onRoll(179)).toBe(0);
-        expect(knob.onRoll(-177)).toBe(2);
+        expect(knob.onRoll(-177)).toBe(-2);
         expect([100, 100, 100, 100].map((code) => knob.onGesture(code))).toEqual([
             null,
             null,
@@ -169,6 +173,22 @@ describe('KnobTracker', () => {
             'release',
         ]);
         expect(knob.active).toBeNull();
+    });
+
+    it('can release on the first idle code when filtering is on', () => {
+        const knob = new KnobTracker(2, 1);
+        knob.onGesture(110);
+        expect(knob.onGesture(100)).toBe('release');
+    });
+
+    it('can reverse direction so clockwise decreases the value', () => {
+        const knob = new KnobTracker(2, 4, false);
+        expect(knob.onGesture(111)).toBe('start');
+        expect(knob.onRoll(10)).toBe(0);
+        expect([11, 12, 15, 9].map((roll) => knob.onRoll(roll))).toEqual([0, 1, 1, -2]);
+        expect(knob.onGesture(110)).toBe('start');
+        expect(knob.onRoll(179)).toBe(0);
+        expect(knob.onRoll(-177)).toBe(2);
     });
 });
 

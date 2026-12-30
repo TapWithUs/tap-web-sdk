@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tap gesture post-processing</title>
+</head>
+<body>
+    <p>Serve this repository after <code>npm run build</code>. Use Chrome or Edge. Click Connect.</p>
+    <p>
+        By default, <code>registerAirGestureEvents</code> delivers the original codes.
+        Check Filtered codes to opt in to the post-processor.
+    </p>
+    <button id="connect" type="button">Connect</button>
+    <label><input id="filtered" type="checkbox"> Filtered codes</label>
+    <pre id="log"></pre>
+    <script type="module">
+        import {
+            connect,
+            isTapSDKWeb2,
+            DeviceFeatures,
+            ModelTypes,
+            UnifiedAirGestures,
+            VisionSensorOpModes,
+        } from '../dist/tap-web-sdk.bundle.js';
+
+        const logEl = document.querySelector('#log');
+
+        function log(line) {
+            logEl.textContent += line + '\n';
+        }
+
+        function nameFor(code) {
+            return Object.entries(UnifiedAirGestures).find(([, value]) => value === code)?.[0] ?? String(code);
+        }
+
+        document.querySelector('#connect').addEventListener('click', async () => {
+            const filtered = document.querySelector('#filtered').checked;
+            try {
+                const sdk = await connect();
+                if (!isTapSDKWeb2(sdk)) {
+                    log('This example needs framed firmware (TapSDKWeb2).');
+                    return;
+                }
+
+                sdk.registerAirGestureEvents((_id, data) => {
+                    const code = data[0];
+                    log(`${filtered ? 'filtered' : 'raw'} ${code} ${nameFor(code)}`);
+                }, { filtered });
+                sdk.registerDisconnectionEvents(() => log('disconnected'));
+                log(`connected TapSDKWeb2 (${filtered ? 'filtered' : 'raw'} codes)`);
+
+                await sdk.setFeature(DeviceFeatures.MODEL_DETECTION, true);
+                await sdk.setVisionSensorModel(ModelTypes.AIR_GESTURE);
+                await sdk.setVisionSensorOpMode(VisionSensorOpModes.STREAM);
+                log('ready - swipe, pinch, or hold');
+            } catch (error) {
+                log(error instanceof Error ? error.message : String(error));
+            }
+        });
+    </script>
+</body>
+</html>

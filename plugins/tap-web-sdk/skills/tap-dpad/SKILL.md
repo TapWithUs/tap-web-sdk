@@ -5,7 +5,7 @@ description: Build a D-Pad style controller with TapSDKWeb2 - swipes for directi
 
 # D-Pad (swipe, pinch, hold to rotate or drag)
 
-**`TapSDKWeb2` only** (framed firmware: TapXR developer firmware and TapBand). It needs raw air gestures and IMU motion. This is an **app recipe** that builds click / drag / drop in the page from those raw codes. iOS and Android add a processed layer in the native SDK; this Web SDK does not. Never say swipes or pinches are iOS/Android-only.
+**`TapSDKWeb2` only** (framed firmware: TapXR developer firmware and TapBand). It needs air gestures and IMU motion. This is an **app recipe** that builds click / drag / drop in the page from those codes. By default, `registerAirGestureEvents` delivers the original codes. Ask the human whether they want gesture filtering. Enable `{ filtered: true }` only if they say yes.
 
 This is the same interaction as the D-Pad page in the TAP_EV sandbox (https://tapwithus.github.io/TAP_EV/).
 
@@ -21,7 +21,7 @@ This is the same interaction as the D-Pad page in the TAP_EV sandbox (https://ta
 | Relax the hand | 4 x 100 (NONE) | `["release", i]`: snap back or drop the item |
 | Hold a fist | 114 | `["hide"]`; then 2 x NONE gives `["show"]` |
 
-Repeats of the same code within 40 ms are ignored (gesture packets stream continuously).
+Repeats of the same raw code within 40 ms are ignored (gesture packets stream continuously). If the human enables filtering, the callback already reduces repeats.
 
 ```mermaid
 stateDiagram-v2
@@ -54,14 +54,16 @@ await sdk.setFeature(DeviceFeatures.IMU_MOTION_DATA, true);
 
 If `connect()` returns `TapSDKWeb` (classic firmware), tell the user this recipe needs framed firmware (`TapSDKWeb2`): TapXR developer firmware, or TapBand when it ships. Do not say the device is unsupported.
 
+Read the Haptics section in `tap-build-an-app`, and get the human's approval for the haptics plan before wiring it in. Propose one 100 ms vibration when a pinch or hold is registered. Do not vibrate a second time on mode lock, and do not vibrate during dragging or rotating. Also propose swipes if the user needs feedback for navigation.
+
 ```typescript
 const dpad = new DpadStateMachine();
 
 function onAirGesture(_identifier: string, data: number[]): void {
     const events = dpad.onGesture(data[0], performance.now() / 1000);
     for (const event of events) {
-        if (event[0] === 'hold' || event[0] === 'mode' || event[0] === 'pinch') {
-            void sdk.sendVibrationSequence([40]);
+        if (event[0] === 'hold' || event[0] === 'pinch') {
+            void sdk.sendVibrationSequence([100]); // only after the human approves the haptics plan
         }
     }
 }
@@ -79,7 +81,7 @@ function onMotion(_identifier: string, motion: ImuMotionData): void {
 |----------|---------|--------|
 | `rotateLockDeg` | 25 | Roll travel needed to choose rotate. Raise it if drag is chosen too rarely. |
 | `lockWindowS` | 1 | Time to decide between rotate and drag. |
-| `releaseAfter` | 4 | `NONE` packets before release. |
+| `releaseAfter` | 4 | `NONE` packets before release. Use 1 with `{ filtered: true }`. |
 | `showAfter` | 2 | `NONE` packets after a fist before showing again. |
 | `debounceS` | 0.04 | Ignore repeats of the same code in this window. |
 
@@ -93,4 +95,4 @@ function onMotion(_identifier: string, motion: ImuMotionData): void {
 - Menu: swipes move focus in a grid, pinch AB = OK, pinch AC = back, fist = close.
 - Photo viewer: swipes = next / previous, hold + twist = rotate, hold + drag = pan.
 
-See also `tap-knob` (hold + twist for values) and `tap-vision-models` (gesture codes).
+See also `tap-knob` (hold + twist for values), `tap-vision-models` (gesture codes), and `tap-standby` (standby and wake).

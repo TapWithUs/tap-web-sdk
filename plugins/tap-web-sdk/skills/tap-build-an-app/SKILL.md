@@ -13,14 +13,15 @@ The user may not be a developer. Keep the project small, explain how to run it i
 2. **Connect first.** Use the `tap-getting-started` quickstart and confirm taps arrive before you build anything else.
 3. **Pick the input** (load the matching skill):
    - finger taps and combos: `tap-tapping`
-   - raw swipes, pinches, fist: `tap-vision-models`
+   - swipes, pinches, fist: `tap-vision-models`
    - pointer, tilt, rotation: `tap-imu-motion`
    - twist-to-adjust value: `tap-knob` (`TapSDKWeb2` app recipe)
    - directions + select + drag/rotate: `tap-dpad` (`TapSDKWeb2` app recipe)
    - data recording: `tap-raw-sensors`
+   - standby and wake: `tap-standby` (`TapSDKWeb2`)
 4. **Put the output on the same page.**
 5. **Build one interaction, test it with the user, then add the next.**
-6. **Give feedback**: haptics (`sendVibrationSequence`) and on-screen state, so the user knows the gesture was seen.
+6. **Give feedback**: propose a haptics plan (see **Haptics** below), get the human's approval, then wire `sendVibrationSequence`. Also show on-screen state, so the user knows the gesture was seen.
 7. **Deliver**: one folder, a `package.json` that depends on `@tapwithus/tapsdk`, one HTML page, and one run command (`npx serve` or `npx vite`, on localhost).
 
 ## Core pattern
@@ -41,7 +42,7 @@ document.querySelector('#connect')!.addEventListener('click', async () => {
     const sdk = await connect();
     if (isTapSDKWeb2(sdk)) {
         sdk.registerTapEvents((_id, tapcode) => handle('tap', tapcode[0]));
-        sdk.registerAirGestureEvents((_id, gesture) => handle('air', gesture[0]));
+        sdk.registerAirGestureEvents((_id, gesture) => handle('air', gesture[0])); // original codes; `{ filtered: true }` only if the human asks for filtering
         await sdk.setFeature(DeviceFeatures.MODEL_DETECTION, true);
         await sdk.setVisionSensorModel(ModelTypes.TAPPING);
         await sdk.setVisionSensorOpMode(VisionSensorOpModes.TRIGGER);
@@ -54,6 +55,10 @@ document.querySelector('#connect')!.addEventListener('click', async () => {
 ```
 
 If a callback must not draw, push the event onto an array and read that array from `requestAnimationFrame`.
+
+On `TapSDKWeb2`, `registerAirGestureEvents` delivers the original air-gesture codes by default. Ask the human whether they want gesture filtering enabled. Explain briefly: fewer duplicate swipes, steadier holds, and a release about 100 ms later. Enable it only if they say yes, with `{ filtered: true }`. See `tap-vision-models` and the SDK example `examples/gesture-postprocessing.html`.
+
+For standby on `TapSDKWeb2`, load `tap-standby`. By default the device handles double pinch. Listen for `registerStandbyStateEvents`.
 
 ## Output on the page
 
@@ -123,3 +128,27 @@ Notes:
 - Offer **Connect** (`connect()`, which reuses the last Tap of the session) and **Choose device…** (`connect({ reuseKnownDevice: false })`, always the picker). After a page reload a Tap still held by the OS cannot be reconnected from the page, so do not build a reload-time Reconnect button. Tell the user to disconnect the Tap in system Bluetooth settings, then use the picker.
 - If you list `getPermittedDevices()`, feature-detect it. `getDevices()` needs a flag: Chrome `chrome://flags/#enable-experimental-web-platform-features`, Edge `edge://flags/#enable-experimental-web-platform-features`. Without it only this session's Taps are listed.
 - If the device does not connect, use the troubleshooting table in `tap-getting-started`.
+- Before you add or change any vibration, follow **Haptics** and wait for the human's approval.
+
+## Haptics
+
+Use haptics to tell the user that a gesture has been registered, without overwhelming them.
+
+- **Agree on a plan first.** Before wiring in any haptic, follow the verification instruction in this section: propose which events buzz, with which pattern and duration, and wait for the human's approval.
+- **One haptic per registered gesture.** Vibrate once when an actionable gesture is detected. Do not vibrate on repeated packets, every knob step, continuous dragging or cursor movement. If one gesture produces several events, choose one of them.
+- **Send the vibration** with `sendVibrationSequence`. Pass alternating on and off durations in milliseconds, starting with on, in 10 ms steps. A sequence can contain up to 18 values. The minimums in this guidance are stricter than the values the SDK technically accepts.
+
+| Device | Motors | Single haptic | Bursts |
+|--------|--------|---------------|--------|
+| TapXR, Tap Strap, Tap Strap 2 | TapXR: ERM, more prominent vibration | At least 100 ms | At least 50 ms per pulse |
+| TapBand | LRA, subtler vibration | 100 ms | 40 ms per pulse |
+| TapWB, TapClip | LRA, subtler vibration | 100 ms | 40 ms per pulse |
+
+- **Never go below these minimums.** On TapXR, Tap Strap and Tap Strap 2, a single haptic is at least 100 ms; 50 ms pulses are only for bursts, for example 50 ms on, 100 ms off, 50 ms on. On TapBand, TapWB, and TapClip, use 100 ms for a single haptic and 40 ms per pulse in bursts. Limit bursts to 3 pulses, with at least a 100 ms pause between pulses.
+- **Several or unknown devices.** If the app supports several device models, use the longest values: those for TapXR, Tap Strap and Tap Strap 2. If the device is unknown, ask the developer which device the app targets, and use the same longer values until then.
+- **Reserve bursts** for less frequent events, such as an error or the end of a mode, so they remain distinct from ordinary confirmations.
+- **Follow the approved plan.** Wire in exactly the haptics the human approved. Do not add separate settings to turn individual haptics on or off.
+
+**Verify the haptics plan with the human.** Before adding or changing any vibration code, show the human a haptics plan. For each device the app supports, list every event that will vibrate, why it needs feedback, and the pattern: each vibration and pause in milliseconds, plus the total duration. Also list the main events that will stay silent. Check that every vibration meets the minimum for that device and that a single gesture does not trigger several vibrations. Combine the recommendations from all skills used in the app into one plan. Do not wire in haptics until the human explicitly approves the plan, even when copying a template that already contains vibrations. If the human requests changes, show the revised plan and wait again. Ask again if a later change adds a haptic event or changes a pattern. Wire in only the approved plan, without adding settings to enable or disable individual haptics.
+
+From a callback, do not await: `void sdk.sendVibrationSequence([100])`.

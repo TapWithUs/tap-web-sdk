@@ -62,7 +62,7 @@
                     await sdk.setInputMode(new InputModeController());
                 }
 
-                await sdk.sendVibrationSequence([100, 100, 100]);
+                await sdk.sendVibrationSequence([100]);
                 log('ready - tap your fingers');
             } catch (error) {
                 log(error instanceof Error ? error.message : String(error));

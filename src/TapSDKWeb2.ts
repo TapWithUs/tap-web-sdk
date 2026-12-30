@@ -34,11 +34,21 @@ import {
     type DeviceInfo,
 } from './deviceInfo';
 import { TAP_SERVICE, V2_READ_CHAR, V2_WRITE_CHAR } from './detect';
+import { GesturePostprocessor } from './gesturePostprocessor';
 
 const DEFAULT_GET_TIMEOUT_MS = 2000;
 
 export type TapEventCallback = (identifier: string, tapcode: number[]) => void;
 export type AirGestureEventCallback = (identifier: string, gestureData: number[]) => void;
+export interface AirGestureEventOptions {
+    /**
+     * When true, run the gesture post-processor (cooldown, hold release, swipe lockout).
+     * Default is false: deliver the original device codes.
+     */
+    filtered?: boolean;
+    /** When true, deliver the original device codes. This is the default. */
+    raw?: boolean;
+}
 export type RawImuDataEventCallback = (identifier: string, packets: RawDataMessage[]) => void;
 export type ImuMotionDataEventCallback = (identifier: string, motionData: ImuMotionData) => void;
 export type StandbyStateEventCallback = (identifier: string, isStandby: boolean) => void;
@@ -62,6 +72,9 @@ export class TapSDKWeb2 {
 
     private tapEventCb: TapEventCallback | null = null;
     private airGestureEventCb: AirGestureEventCallback | null = null;
+    private airGestureFiltered = false;
+    private readonly gesturePostprocessor = new GesturePostprocessor();
+    private lastStandbyState = false;
     private rawDataEventCb: RawImuDataEventCallback | null = null;
     private imuMotionDataCb: ImuMotionDataEventCallback | null = null;
     private standbyStateEventCb: StandbyStateEventCallback | null = null;
@@ -108,9 +121,16 @@ export class TapSDKWeb2 {
         this.tapEventCb = cb;
     }
 
-    /** Raw air-gesture codes (`UnifiedAirGestures`). Use `data[0]` as the code. */
-    registerAirGestureEvents(cb: AirGestureEventCallback): void {
+    /**
+     * Air-gesture codes (`UnifiedAirGestures`). Use `data[0]` as the code.
+     * By default this delivers the original device codes.
+     * Pass `{ filtered: true }` to apply the post-processor.
+     * `{ raw: true }` also delivers the original codes.
+     */
+    registerAirGestureEvents(cb: AirGestureEventCallback, options?: AirGestureEventOptions): void {
         this.airGestureEventCb = cb;
+        this.airGestureFiltered = options?.filtered === true && options?.raw !== true;
+        this.gesturePostprocessor.reset();
     }
 
     registerRawImuDataEvents(cb: RawImuDataEventCallback): void {
@@ -205,6 +225,7 @@ export class TapSDKWeb2 {
     }
 
     async setVisionSensorModel(model: ModelTypes): Promise<void> {
+        this.gesturePostprocessor.reset();
         const writeValue = encodeSetVisionSensorModel(model);
         await this.writeTapGattChar(writeValue);
     }
@@ -386,7 +407,7 @@ export class TapSDKWeb2 {
                 break;
             case 'air_gesture':
                 if (this.airGestureEventCb) {
-                    this.airGestureEventCb(identifier, message.data);
+                    this.airGestureEventCb(identifier, this.filterAirGesture(message.data));
                 }
                 break;
             case 'tap_gesture':
@@ -395,6 +416,11 @@ export class TapSDKWeb2 {
                 }
                 break;
             case 'standby_state':
+                // getStandbyState() replies arrive here too. Only a real change resets the filter.
+                if (message.data !== this.lastStandbyState) {
+                    this.lastStandbyState = message.data;
+                    this.gesturePostprocessor.reset();
+                }
                 this.resolvePendingRequest('standby_state', message.data);
                 if (this.standbyStateEventCb) {
                     this.standbyStateEventCb(identifier, message.data);
@@ -434,10 +460,21 @@ export class TapSDKWeb2 {
         this.disconnectListener = null;
     }
 
+    private filterAirGesture(data: number[]): number[] {
+        if (!this.airGestureFiltered || data.length === 0) {
+            return data;
+        }
+        const processed = data.slice();
+        processed[0] = this.gesturePostprocessor.processCode(data[0]);
+        return processed;
+    }
+
     private onDisconnected(): void {
         this.detachDisconnectListener();
         this.stopKeepAlive();
         this.rejectAllPending(new Error('Disconnected'));
+        this.gesturePostprocessor.reset();
+        this.lastStandbyState = false;
         if (this.disconnectionCb) {
             this.disconnectionCb(this.identifier);
         }
@@ -449,11 +486,13 @@ export class TapSDKWeb2 {
             return Promise.resolve();
         }
 
-        this.writeChain = this.writeChain.then(async () => {
+        const write = this.writeChain.then(async () => {
             await this.tapDataWriteChar!.writeValueWithResponse(writeValue.buffer as ArrayBuffer);
         });
+        // The caller gets the error. The queue continues, so one failed write does not block later writes.
+        this.writeChain = write.catch(() => {});
 
-        return this.writeChain;
+        return write;
     }
 
     private startKeepAlive(): void {

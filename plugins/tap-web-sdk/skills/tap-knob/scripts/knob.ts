@@ -1,4 +1,4 @@
-/** Knob: hold a pinch and twist the hand to turn a value up or down (TapSDKWeb2 raw gestures). */
+/** Knob: hold a pinch and twist the hand to turn a value up or down (TapSDKWeb2). */
 
 const HOLD_CODES: Record<number, number> = { 110: 0, 111: 1, 112: 2, 113: 3 };
 const NONE_CODE = 100;
@@ -16,17 +16,24 @@ export type KnobEvent = 'start' | 'release';
  * onGesture(code) -> "start" | "release" | null
  * onRoll(roll)    -> signed int steps (0 when idle)
  * active          -> knob index 0-3 while a pinch is held, else null
+ *
+ * Clockwise rotation is a negative change in roll. By default clockwise
+ * increases the value (`clockwiseIncreases = true`).
+ *
+ * The default `releaseAfter` is for raw codes. Use 1 with `{ filtered: true }`.
  */
 export class KnobTracker {
     readonly stepDeg: number;
     readonly releaseAfter: number;
+    readonly clockwiseIncreases: boolean;
     active: number | null = null;
     private anchor: number | null = null;
     private noneCount = 0;
 
-    constructor(stepDeg = 1, releaseAfter = 4) {
+    constructor(stepDeg = 2, releaseAfter = 4, clockwiseIncreases = true) {
         this.stepDeg = stepDeg;
         this.releaseAfter = releaseAfter;
+        this.clockwiseIncreases = clockwiseIncreases;
     }
 
     onGesture(code: number): KnobEvent | null {
@@ -64,6 +71,10 @@ export class KnobTracker {
         if (steps) {
             this.anchor = wrapDegrees(this.anchor + steps * this.stepDeg);
         }
-        return steps;
+        // Keep the anchor on the raw roll change. Negate only the returned steps.
+        if (!steps) {
+            return 0;
+        }
+        return this.clockwiseIncreases ? -steps : steps;
     }
 }

@@ -2,7 +2,7 @@
 
 A TypeScript/JavaScript SDK for Tap devices in the browser, using Web Bluetooth. It works with [Tap Strap](https://www.tapwithus.com/) and [TapXR](https://www.tapwithus.com/). [TapBand](https://www.tapwithus.com/tapband-waitlist/) uses the same BLE API and is coming soon (waitlist). It is not for sale yet.
 
-TapXR developer firmware supports the full gesture set: taps, thumb swipes up / down / left / right, thumb-to-finger pinches with hold, and fist with hold. This SDK delivers those **raw** detections (the same codes as the Python, iOS, and Android SDKs). iOS and Android also add a processed click / drag / drop layer. This Web SDK does not.
+TapXR developer firmware supports the full gesture set: taps, thumb swipes up / down / left / right, thumb-to-finger pinches with hold, and fist with hold. On `TapSDKWeb2`, `registerAirGestureEvents` delivers those codes unchanged by default. Pass `{ filtered: true }` to enable the optional post-processor.
 
 #### Try the [demo app](https://tapwithus.github.io/tap-web-sdk)
 
@@ -167,11 +167,12 @@ The `agents` target does not replace `AGENTS.md` in this repository. That file a
 
 - **tap-getting-started**: install, connect to any Tap, quickstart page, troubleshooting
 - **tap-tapping**: which fingers tapped, finger combos, double taps, in-page actions, haptics
-- **tap-vision-models**: switch between the tapping and air-gesture models; raw swipes, pinches, holds, fist
+- **tap-vision-models**: switch between the tapping and air-gesture models; swipes, pinches, holds, fist
 - **tap-imu-motion**: pointer movement, tilt, roll / pitch / yaw, and mouse events
 - **tap-raw-sensors**: raw accelerometer and gyro streams, sensitivity, CSV logging
-- **tap-knob**: hold a pinch and twist to turn a value up or down (app recipe on raw events)
-- **tap-dpad**: swipe for directions, pinch to select, hold to rotate or drag (app recipe on raw events)
+- **tap-knob**: hold a pinch and twist to turn a value up or down (app recipe)
+- **tap-dpad**: swipe for directions, pinch to select, hold to rotate or drag (app recipe)
+- **tap-standby**: standby and wake on framed firmware
 - **tap-build-an-app**: turn Tap events into one browser page
 
 ### Onboard your agent
@@ -257,7 +258,7 @@ Framed firmware (TapXR developer firmware and TapBand). Feature switches, vision
 | Method | Callback / notes |
 |--------|------------------|
 | `registerTapEvents(cb)` | `(identifier: string, tapcode: number[]) => void` — use `tapcode[0]` |
-| `registerAirGestureEvents(cb)` | `(identifier: string, data: number[]) => void` — `data[0]` is a `UnifiedAirGestures` code |
+| `registerAirGestureEvents(cb, options?)` | `(identifier: string, data: number[]) => void` — `data[0]` is a `UnifiedAirGestures` code. Original codes by default. Pass `{ filtered: true }` to filter. `{ raw: true }` also delivers the original codes. |
 | `registerImuMotionDataEvents(cb)` | `(identifier: string, [dx, dy, isMouse, [roll, pitch, yaw]]) => void` |
 | `registerRawImuDataEvents(cb)` | `(identifier: string, packets: RawDataMessage[]) => void` (`registerRawDataEvents` is an alias) |
 | `registerStandbyStateEvents(cb)` | `(identifier: string, isStandby: boolean) => void` |
@@ -338,11 +339,9 @@ tap.registerMouseEvents((identifier, vx, vy, proximity) => {
 
 For roll / pitch / yaw, use `registerImuMotionDataEvents` on `TapSDKWeb2`.
 
-### Air Gestures (raw detections)
+### Air Gestures
 
-Python, Web, iOS, and Android all receive the same **raw** gesture detections from the sensor. This SDK exposes them on `registerAirGestureEvents`. iOS and Android add a processed click / drag / drop layer; this Web SDK does not. Swipes and pinches are not iOS/Android-only.
-
-On `TapSDKWeb2` (TapXR developer firmware and TapBand), enable the air-gesture vision model, then read `UnifiedAirGestures` from `data[0]`. Verified against `tapIncMsg` (`air_gesture` → `[code]`) and the enum in `src/enumerations.ts`.
+On `TapSDKWeb2` (TapXR developer firmware and TapBand), enable the air-gesture vision model, then read `UnifiedAirGestures` from `data[0]`. By default the callback delivers the original codes. Pass `{ filtered: true }` to `registerAirGestureEvents` to filter repeats, latch holds, release a hold only after 100 ms of idle, allow one swipe per 300 ms, and apply a 200 ms cooldown. `{ raw: true }` also delivers the original codes. See [examples/gesture-postprocessing.html](./examples/gesture-postprocessing.html).
 
 ```typescript
 import {
@@ -402,7 +401,7 @@ tap.registerAirGestureEvents((_identifier, gesture) => {
 });
 ```
 
-The device can repeat the same code in stream mode. Act when the code **changes**, or ignore repeats within about 40 ms. App recipes such as knob and D-Pad (see the skills) build click / drag / drop **in your page** from these raw codes. That is not an SDK layer.
+The device can repeat the same code in stream mode. Act when the code **changes**, or ignore repeats within about 40 ms. Optional filtering (`{ filtered: true }`) reduces those repeats. App recipes such as knob and D-Pad (see the skills) build click / drag / drop **in your page** from these codes.
 
 ### Haptic Feedback
 
@@ -457,7 +456,10 @@ npx http-server -p 8000
 - On `TapSDKWeb`, use Controller Mode to see tap and air-gesture events
 - On `TapSDKWeb2`, use Features / Vision to enable model detection and the air-gesture model
 - Tap your fingers and perform swipes, pinches, or a fist to see events in the log
-- Test haptic feedback with the "Vibrate" button
+- Check the device details and battery level at the top right (the battery updates every 5 seconds). Click "Device Info" for the full list
+- Test haptic feedback in the Haptics tab: build a pattern, set the repeats, and click "Play"
+- On `TapSDKWeb2`, the page reads every device state each second (turn this off with "Update every second", or click "Get All")
+- On `TapSDKWeb2`, compare filtered and raw gesture codes in the Vision tab (the log's Model Output lines show every raw code), watch and control standby in the Standby tab, and hold a pinch and twist to turn a value in the Knob tab
 
 ### Troubleshooting
 

@@ -1,4 +1,4 @@
-/** D-Pad: swipe, pinch, or hold a pinch to rotate or drag (TapSDKWeb2 raw gestures). */
+/** D-Pad: swipe, pinch, or hold a pinch to rotate or drag (TapSDKWeb2). */
 
 const NONE = 100;
 const LEFT = 101;
@@ -32,6 +32,7 @@ export type DpadEvent =
 /**
  * Turns air-gesture codes plus IMU motion into D-Pad events.
  * Pass `now` in seconds (performance.now() / 1000).
+ * The default `releaseAfter` is for raw codes. Use 1 with `{ filtered: true }`.
  */
 export class DpadStateMachine {
     readonly rotateLockDeg: number;

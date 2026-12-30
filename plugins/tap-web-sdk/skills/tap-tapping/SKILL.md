@@ -99,12 +99,16 @@ function onTap(_identifier: string, tapcode: number | number[]): void {
 
 ## Haptic feedback
 
+Read the Haptics section in `tap-build-an-app`, and get the human's approval for the haptics plan before wiring it in.
+
+Propose one 100 ms vibration for each tap that triggers an action. For double taps, vibrate once for the double tap, not for both taps separately. For frequent typing-style taps, propose no haptics for individual taps.
+
 ```typescript
-await sdk.sendVibrationSequence([80]);            // short buzz
-await sdk.sendVibrationSequence([100, 100, 100]); // double buzz
+await sdk.sendVibrationSequence([100]);           // one action tap, after approval
+await sdk.sendVibrationSequence([100, 100, 100]); // burst, only if the approved plan needs it
 ```
 
-Values are on/off durations in ms (10-2550, max 18 values). From a callback, do not await: `void sdk.sendVibrationSequence([80])`.
+Values are on/off durations in ms (10-2550, max 18 values). From a callback, do not await: `void sdk.sendVibrationSequence([100])`.
 
 ## Docs
 
