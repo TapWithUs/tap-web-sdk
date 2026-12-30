@@ -320,6 +320,7 @@
         .log-entry.motion { color: #569cd6; }
         .log-entry.raw { color: #b5cea8; }
         .log-entry.standby { color: #c586c0; }
+        .log-entry.model { color: #d7ba7d; }
         .log-entry.state { color: #dcdcaa; }
         .log-entry.info { color: #dcdcaa; }
         .log-entry.error { color: #f14c4c; }
@@ -348,15 +349,142 @@
             font-weight: 600;
             color: #555;
         }
-        pre.info-block {
-            background: #f8f9fa;
-            padding: 12px;
-            border-radius: 6px;
-            font-size: 12px;
-            overflow: auto;
-            max-height: 8rem;
-            margin: 8px 0 0;
+        .device-summary { font-size: 12px; line-height: 1.35; color: #666; text-align: right; }
+        .device-summary strong { display: block; font-size: 14px; color: #333; }
+        .device-summary .serial { display: inline; margin-left: 8px; font: inherit; color: inherit; }
+        .info-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 10px 20px;
+            margin: 10px 0 0;
         }
+        .info-list dt { font-size: 12px; color: #888; }
+        .info-list dd { margin: 2px 0 0; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+        .battery { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .battery-body {
+            position: relative;
+            width: 30px;
+            height: 15px;
+            padding: 2px;
+            border: 2px solid #6c757d;
+            border-radius: 4px;
+        }
+        .battery-body::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            right: -5px;
+            width: 3px;
+            height: 5px;
+            border-radius: 0 2px 2px 0;
+            background: #6c757d;
+        }
+        .battery-fill { display: block; width: 0; height: 100%; border-radius: 1px; background: #28a745; }
+        .battery.is-medium .battery-fill { background: #ffc107; }
+        .battery.is-low .battery-fill { background: #dc3545; }
+        .state-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 16px;
+            margin-bottom: 14px;
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .state-bar button { padding: 8px 16px; }
+        .state-bar label { display: inline-flex; align-items: center; gap: 6px; }
+        .state-updated { margin-left: auto; font-size: 12px; color: #888; font-variant-numeric: tabular-nums; }
+        .option-row {
+            display: grid;
+            grid-template-columns: 110px minmax(0, 1fr);
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .option-label { font-weight: 500; font-size: 14px; }
+        .option-row .mode-buttons { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+        .option-row button { padding: 10px 6px; }
+        .feature-actions button { min-width: 130px; }
+        .readout {
+            margin-top: 10px;
+            padding: 10px 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+        .callout {
+            margin: 10px 0 0;
+            padding: 8px 12px;
+            background: #fff3cd;
+            color: #856404;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        .callout ul { margin: 0; padding-left: 18px; }
+        .field-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 18px;
+            margin: 12px 0;
+            font-size: 14px;
+        }
+        .field-row label { display: inline-flex; align-items: center; gap: 6px; }
+        .num-input {
+            width: 76px;
+            padding: 6px 8px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font: inherit;
+        }
+        .knob-row {
+            display: grid;
+            grid-template-columns: minmax(110px, auto) minmax(0, 1fr) 36px;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 10px;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .knob-row.is-grabbed { border-color: #007bff; background: #eef6ff; }
+        .knob-track { height: 12px; border-radius: 6px; background: #e9ecef; overflow: hidden; }
+        .knob-fill { height: 100%; background: #17a2b8; }
+        .knob-row.is-grabbed .knob-fill { background: #007bff; }
+        .knob-value { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .pulse-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 14px;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+        .pulse-row label { display: inline-flex; align-items: center; gap: 6px; }
+        .pulse-name { min-width: 58px; font-weight: 500; }
+        .pulse-remove {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            margin-left: auto;
+            padding: 0;
+            background: transparent;
+            color: #6c757d;
+        }
+        .pulse-remove:hover { background: #f8d7da; color: #dc3545; }
+        .pulse-remove svg { width: 20px; height: 20px; }
+        .haptic-toolbar { display: flex; gap: 8px; }
+        .haptic-add { padding: 0; width: 44px; font-size: 22px; line-height: 1; }
+        .haptic-timeline { display: flex; height: 16px; margin: 12px 0 0; border-radius: 4px; overflow: hidden; background: #e9ecef; }
+        .haptic-timeline span { min-width: 1px; }
+        .haptic-timeline .on { background: #28a745; }
         .mobile-topbar, .mobile-sheet-wrap { display: none; }
         .warning-close { display: none; }
         .log-count { display: none; }
@@ -421,13 +549,14 @@
             }
             .mobile-status-dot.connected { background: #28a745; }
             .mobile-device-name {
-                font-size: 17px;
+                font-size: 16px;
                 font-weight: 700;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
             }
-            #mobileConnectBtn { flex-shrink: 0; }
+            #mobileConnectBtn { flex-shrink: 0; padding: 10px; }
+            .mobile-topbar .battery { flex-shrink: 0; gap: 6px; font-size: 13px; }
             #mobileMoreBtn {
                 width: 44px;
                 height: 44px;
@@ -507,6 +636,8 @@
             .tab-bar {
                 display: flex;
                 flex-wrap: nowrap;
+                overflow-x: auto;
+                scrollbar-width: none;
                 gap: 4px;
                 background: #e9ecef;
                 border: none;
@@ -514,12 +645,12 @@
                 padding: 4px;
                 margin: 0 0 12px;
             }
+            .tab-bar::-webkit-scrollbar { display: none; }
             .tab-btn {
-                flex: 1 1 0;
-                min-width: 0;
+                flex: 0 0 auto;
                 min-height: 44px;
-                padding: 8px 1px;
-                font-size: 12px;
+                padding: 8px 12px;
+                font-size: 13px;
                 border: none;
                 border-radius: 8px;
                 margin: 0;
@@ -533,7 +664,19 @@
                 border: none;
                 box-shadow: 0 1px 3px rgba(0,0,0,0.16);
             }
-            .tab-bar .mobile-collapse-toggle { flex: 0 0 44px; margin-left: 0; }
+            .tab-bar .mobile-collapse-toggle {
+                flex: 0 0 44px;
+                margin-left: auto;
+                position: sticky;
+                right: -4px;
+                background: #e9ecef;
+            }
+            .num-input { min-height: 44px; font-size: 16px; }
+            .pulse-remove { width: 44px; height: 44px; }
+            .haptic-toolbar button:not(.haptic-add) { flex: 1; }
+            .state-updated { display: none; }
+            .option-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+            .option-row .mode-buttons { grid-template-columns: none; }
             .controls-body { display: flex; overflow: hidden; }
             .tab-scroll { overflow-y: auto; }
             .controls, .mode-buttons {
@@ -551,15 +694,8 @@
                 align-items: center;
             }
             .feature-name { flex: none; min-width: 0; }
-            .feature-actions {
-                grid-column: 1 / -1;
-                display: grid;
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-                gap: 8px;
-                width: 100%;
-            }
-            .feature-actions:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .feature-actions button { min-width: 0; padding: 10px 6px; }
+            .feature-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+            .feature-actions button { min-width: 112px; padding: 10px 6px; }
             .log-pane { display: flex; }
             .log-toolbar { padding: 10px 12px 6px; }
             .log-count {
@@ -614,13 +750,16 @@
             .log-filters label:has(input[value="motion"])::before { background: #569cd6; }
             .log-filters label:has(input[value="raw"])::before { background: #b5cea8; }
             .log-filters label:has(input[value="standby"])::before { background: #c586c0; }
+            .log-filters label:has(input[value="model"])::before,
+            .log-filters label:has(#groupModelOutput)::before { background: #d7ba7d; }
             .log-filters label:has(input[value="error"])::before { background: #f14c4c; }
             .log-container { font-size: 12.5px; }
             .log-entry { overflow-wrap: anywhere; }
             .live-stats { padding: 8px; }
             .stat-value { font-size: 15px; }
             .stat-label { font-size: 8.5px; }
-            pre.info-block { max-height: 5rem; }
+            #sheetDeviceInfoSlot .device-info { margin: 0; padding: 12px 16px; border-bottom: 1px solid #eee; }
+            .info-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .mobile-sheet-wrap { display: block; position: fixed; inset: 0; z-index: 60; }
             .mobile-sheet-wrap.hidden { display: none !important; }
             .sheet-scrim {
@@ -694,6 +833,7 @@
                 <span id="mobileStatusDot" class="mobile-status-dot" aria-hidden="true"></span>
                 <span id="mobileDeviceName" class="mobile-device-name">TapSDK Web</span>
             </div>
+            <span class="battery hidden" role="img"><span class="battery-body"><span class="battery-fill"></span></span><span class="battery-text"></span></span>
             <button id="mobileConnectBtn" class="btn-primary" type="button">Connect</button>
             <button id="mobileMoreBtn" type="button" aria-label="More device actions" aria-haspopup="dialog" aria-expanded="false">&#8942;</button>
         </header>
@@ -704,7 +844,12 @@
             </div>
             <div class="status-cluster">
                 <div id="status" class="status disconnected">Status: Disconnected</div>
-                <div id="serial" class="serial hidden"></div>
+                <div class="device-summary">
+                    <strong id="summaryName"></strong>
+                    <span id="summaryFirmware"></span>
+                    <span id="serial" class="serial hidden"></span>
+                </div>
+                <span class="battery hidden" role="img"><span class="battery-body"><span class="battery-fill"></span></span><span class="battery-text"></span></span>
             </div>
         </div>
 
@@ -728,12 +873,11 @@
                     <button id="chooseBtn" class="btn-accent" title="Always open the device picker">Choose device…</button>
                     <button id="disconnectBtn" class="btn-danger" disabled>Disconnect</button>
                     <button id="deviceInfoBtn" class="btn-accent" disabled>Device Info</button>
-                    <button id="vibrateBtn" class="btn-success" disabled>Vibrate</button>
                 </div>
             </div>
             <details id="deviceInfoSection" class="device-info hidden">
                 <summary>Device Info</summary>
-                <pre id="deviceInfoPre" class="info-block">—</pre>
+                <dl id="deviceInfoList" class="info-list"></dl>
             </details>
         </div>
 
@@ -744,12 +888,15 @@
                     <button type="button" class="tab-btn" role="tab" data-tab="features" aria-selected="false">Features</button>
                     <button type="button" class="tab-btn" role="tab" data-tab="vision" aria-selected="false">Vision</button>
                     <button type="button" class="tab-btn" role="tab" data-tab="imu" aria-selected="false">IMU</button>
+                    <button type="button" class="tab-btn" role="tab" data-tab="standby" aria-selected="false">Standby</button>
+                    <button type="button" class="tab-btn" role="tab" data-tab="knob" aria-selected="false">Knob</button>
+                    <button type="button" class="tab-btn" role="tab" data-tab="haptics" aria-selected="false">Haptics</button>
                     <button id="controlsToggle" type="button" class="mobile-collapse-toggle" aria-expanded="true" aria-label="Collapse controls box"><span class="chevron" aria-hidden="true">⌄</span></button>
                 </div>
                 <div class="controls-body">
                     <div class="tab-scroll">
                     <p id="disconnectedHint" class="hint" style="margin-top:0;">
-                        Connect a Tap to load controls. Input Mode is for TapSDKWeb (classic firmware). Features, Vision, and IMU are for TapSDKWeb2 (framed firmware).
+                        Connect a Tap to load controls. Input Mode is for TapSDKWeb (classic firmware). Features, Vision, IMU, Standby, and Knob are for TapSDKWeb2 (framed firmware). Haptics works on both.
                     </p>
                     <p id="tabFallback" class="hint hidden" style="margin-top:0;">
                         This control group is not available for the connected protocol.
@@ -778,6 +925,11 @@
                     </div>
 
                     <div id="framedPanel" class="hidden">
+                        <div class="state-bar">
+                            <button id="getAllBtn" class="btn-accent" disabled>Get All</button>
+                            <label><input id="autoRefresh" type="checkbox" checked> Update every second</label>
+                            <span id="stateUpdated" class="state-updated"></span>
+                        </div>
                         <div class="tab-panel" data-tab="features" role="tabpanel">
                             <div class="control-group">
                                 <h2>Setup</h2>
@@ -792,67 +944,125 @@
                                     <span class="feature-name">Model Detection</span>
                                     <span id="modelDetectionState" class="feature-state unknown">—</span>
                                     <div class="feature-actions">
-                                        <button id="modelDetectionOnBtn" class="btn-success" disabled>Enable</button>
-                                        <button id="modelDetectionOffBtn" class="btn-danger" disabled>Disable</button>
-                                        <button id="modelDetectionGetBtn" class="btn-secondary" disabled>Get</button>
+                                        <button id="modelDetectionBtn" class="btn-success" disabled>Enable</button>
                                     </div>
                                 </div>
                                 <div class="feature-row">
                                     <span class="feature-name">IMU Motion Data</span>
                                     <span id="imuMotionState" class="feature-state unknown">—</span>
                                     <div class="feature-actions">
-                                        <button id="imuMotionOnBtn" class="btn-success" disabled>Enable</button>
-                                        <button id="imuMotionOffBtn" class="btn-danger" disabled>Disable</button>
-                                        <button id="imuMotionGetBtn" class="btn-secondary" disabled>Get</button>
+                                        <button id="imuMotionBtn" class="btn-success" disabled>Enable</button>
                                     </div>
                                 </div>
                                 <div class="feature-row">
                                     <span class="feature-name">Raw IMU Data</span>
                                     <span id="rawImuState" class="feature-state unknown">—</span>
                                     <div class="feature-actions">
-                                        <button id="rawImuOnBtn" class="btn-success" disabled>Enable</button>
-                                        <button id="rawImuOffBtn" class="btn-danger" disabled>Disable</button>
+                                        <button id="rawImuBtn" class="btn-success" disabled>Enable</button>
                                     </div>
                                 </div>
-                                <div class="feature-row">
-                                    <span class="feature-name">Standby Gesture Detection</span>
-                                    <span id="standbyGestureState" class="feature-state unknown">—</span>
-                                    <div class="feature-actions">
-                                        <button id="standbyGestureOnBtn" class="btn-success" disabled>Enable</button>
-                                        <button id="standbyGestureOffBtn" class="btn-danger" disabled>Disable</button>
-                                    </div>
-                                </div>
-                                <p class="hint">State badges reflect commands sent from this page (Get reads device when available).</p>
+                                <p class="hint">Every state on this page is read from the Tap. A dash means the Tap has not answered.</p>
                             </div>
                         </div>
 
                         <div class="tab-panel" data-tab="vision" role="tabpanel">
                             <div class="control-group">
                                 <h2>Vision Sensor</h2>
-                                <div class="mode-buttons" style="margin-bottom: 10px;">
-                                    <button id="modelTappingBtn" class="btn-secondary" disabled>Tapping Model</button>
-                                    <button id="modelAirGestureBtn" class="btn-secondary" disabled>Air Gesture Model</button>
-                                    <button id="getVisionModelBtn" class="btn-secondary" disabled>Get Model</button>
+                                <div class="option-row">
+                                    <span class="option-label">Model</span>
+                                    <div class="mode-buttons">
+                                        <button id="modelTappingBtn" class="btn-secondary" aria-pressed="false" disabled>Tapping</button>
+                                        <button id="modelAirGestureBtn" class="btn-secondary" aria-pressed="false" disabled>Air Gesture</button>
+                                    </div>
                                 </div>
-                                <div class="mode-buttons">
-                                    <button id="modeTriggerBtn" class="btn-secondary" disabled>Trigger Mode</button>
-                                    <button id="modeStreamOnTriggerBtn" class="btn-secondary" disabled>Stream on Trigger</button>
-                                    <button id="modeStreamBtn" class="btn-secondary" disabled>Stream Mode</button>
-                                    <button id="getVisionModeBtn" class="btn-secondary" disabled>Get Mode</button>
+                                <div class="option-row">
+                                    <span class="option-label">Camera mode</span>
+                                    <div class="mode-buttons">
+                                        <button id="modeTriggerBtn" class="btn-secondary" aria-pressed="false" disabled>Trigger</button>
+                                        <button id="modeStreamOnTriggerBtn" class="btn-secondary" aria-pressed="false" disabled>Stream on Trigger</button>
+                                        <button id="modeStreamBtn" class="btn-secondary" aria-pressed="false" disabled>Stream</button>
+                                    </div>
                                 </div>
+                                <div class="option-row">
+                                    <span class="option-label">Gesture codes</span>
+                                    <div class="mode-buttons">
+                                        <button id="gestureFilteredBtn" class="btn-primary" aria-pressed="true" disabled>Filtered (default)</button>
+                                        <button id="gestureRawBtn" class="btn-secondary" aria-pressed="false" disabled>Raw</button>
+                                    </div>
+                                </div>
+                                <div id="gestureReadout" class="readout">Idle</div>
+                                <p class="hint">Filtered suppresses repeats, keeps a hold until it has been idle for 100 ms, and allows one swipe every 300 ms. The log also shows every raw model output, whichever you choose. In the log, Model Output turns it off, and Group repeats switches between one line per run and one line per output.</p>
                             </div>
                         </div>
 
                         <div class="tab-panel" data-tab="imu" role="tabpanel">
                             <div class="control-group">
-                                <h2>IMU &amp; Standby</h2>
+                                <h2>IMU</h2>
                                 <div class="mode-buttons">
                                     <button id="imuSensBtn" class="btn-secondary" disabled>Set IMU Sensitivity (scaled)</button>
-                                    <button id="getImuSensBtn" class="btn-secondary" disabled>Get IMU Sensitivity</button>
-                                    <button id="standbyOnBtn" class="btn-secondary" disabled>Enter Standby</button>
-                                    <button id="standbyOffBtn" class="btn-secondary" disabled>Exit Standby</button>
-                                    <button id="standbyQueryBtn" class="btn-secondary" disabled>Query Standby State</button>
                                 </div>
+                                <div id="imuSensReadout" class="readout">—</div>
+                            </div>
+                        </div>
+
+                        <div class="tab-panel" data-tab="standby" role="tabpanel">
+                            <div class="control-group">
+                                <h2>Standby</h2>
+                                <div class="feature-row">
+                                    <span class="feature-name">Device State</span>
+                                    <span id="standbyState" class="feature-state unknown">—</span>
+                                    <div class="feature-actions">
+                                        <button id="standbyBtn" class="btn-secondary" disabled>Enter Standby</button>
+                                    </div>
+                                </div>
+                                <div class="feature-row">
+                                    <span class="feature-name">Standby Gesture Detection</span>
+                                    <span id="standbyGestureState" class="feature-state unknown">—</span>
+                                    <div class="feature-actions">
+                                        <button id="standbyGestureBtn" class="btn-success" disabled>Enable</button>
+                                    </div>
+                                </div>
+                                <p id="hostOnlyHint" class="callout hidden">Host-only: a double pinch no longer enters or leaves standby. Use the Wake button to wake the Tap.</p>
+                                <p class="hint">When detection is on, a double pinch puts the Tap in standby and a double pinch wakes it. The camera is off in standby, so air gestures stop. The Tap restores its settings on wake.</p>
+                            </div>
+                        </div>
+
+                        <div class="tab-panel" data-tab="knob" role="tabpanel">
+                            <div class="control-group">
+                                <h2>Knob</h2>
+                                <div class="controls">
+                                    <button id="knobStartBtn" class="btn-accent" disabled>Start Knob</button>
+                                    <button id="knobResetBtn" class="btn-secondary" disabled>Reset Values</button>
+                                </div>
+                                <div id="knobRows" style="margin-top: 10px;"></div>
+                                <p class="hint">Start Knob turns on the air-gesture model and IMU motion. Then hold a pinch and twist your wrist. Each pinch turns its own knob. Stop Knob turns off what Start Knob turned on.</p>
+                                <div class="field-row">
+                                    <label><input id="knobClockwise" type="checkbox" checked> Clockwise increases</label>
+                                    <label>Degrees per step <input id="knobStep" class="num-input" type="number" min="1" max="45" step="1" value="2"></label>
+                                </div>
+                                <p id="knobCodesHint" class="hint"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="commonPanel" class="hidden">
+                        <div class="tab-panel" data-tab="haptics" role="tabpanel">
+                            <div class="control-group">
+                                <h2>Haptic Tester</h2>
+                                <div class="haptic-toolbar">
+                                    <button id="hapticAddBtn" class="btn-secondary haptic-add" type="button" title="Add pulse" aria-label="Add pulse" disabled>+</button>
+                                    <button id="hapticPlayBtn" class="btn-success" type="button" disabled>Play</button>
+                                    <button id="hapticStopBtn" class="btn-danger" type="button" disabled>Stop</button>
+                                </div>
+                                <div id="hapticTimeline" class="haptic-timeline" aria-hidden="true"></div>
+                                <div id="hapticPulses"></div>
+                                <div class="field-row">
+                                    <label>Play <input id="hapticRepeats" class="num-input" type="number" min="1" max="20" step="1" value="1"> times</label>
+                                    <label>Gap <input id="hapticGap" class="num-input" type="number" min="0" max="10000" step="10" value="500"> ms</label>
+                                </div>
+                                <div id="hapticSummary" class="readout"></div>
+                                <div id="hapticWarnings" class="callout hidden"><ul></ul></div>
+                                <p class="hint">10-2550 ms per value, in steps of 10. Stop cancels the remaining repeats. A pattern already sent plays to its end.</p>
                             </div>
                         </div>
                     </div>
@@ -876,6 +1086,8 @@
                         <label><input type="checkbox" class="log-filter" value="tap" checked> Taps</label>
                         <label><input type="checkbox" class="log-filter" value="mouse" checked> Mouse</label>
                         <label><input type="checkbox" class="log-filter" value="gesture" checked> Gestures</label>
+                        <label><input type="checkbox" class="log-filter" value="model" checked> Model Output</label>
+                        <label title="On: equal model outputs in a row share one line with a count. Off: one line per output."><input type="checkbox" id="groupModelOutput" checked> Group repeats</label>
                         <label><input type="checkbox" class="log-filter" value="motion" checked> Motion</label>
                         <label><input type="checkbox" class="log-filter" value="raw" checked> Raw</label>
                         <label><input type="checkbox" class="log-filter" value="standby" checked> Standby</label>
@@ -940,10 +1152,6 @@
                     <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M11 10v5"/><circle cx="11" cy="7.5" r="0.8" fill="currentColor" stroke="none"/></svg>
                     <span>Device Info</span>
                 </button>
-                <button id="sheetVibrateBtn" class="sheet-item" type="button" disabled>
-                    <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="4" width="8" height="14" rx="2"/><path d="M4 8l-1.5 1.5L4 11l-1.5 1.5L4 14M18 8l1.5 1.5L18 11l1.5 1.5L18 14"/></svg>
-                    <span>Vibrate</span>
-                </button>
             </div>
             <button id="sheetCancelBtn" class="sheet-cancel" type="button">Cancel</button>
         </div>
@@ -952,6 +1160,8 @@
     <script type="module">
         import {
             connect,
+            getPermittedDevices,
+            BATTERY_SERVICE,
             isTapSDKWeb2,
             InputModeText,
             InputModeController,
@@ -960,6 +1170,7 @@
             InputType,
             AirGestures,
             UnifiedAirGestures,
+            GesturePostprocessor,
             FingerAcclSensitivity,
             ImuGyroSensitivity,
             ImuAcclSensitivity,
@@ -975,8 +1186,9 @@
         const logEl = document.getElementById('log');
         const classicPanel = document.getElementById('classicPanel');
         const framedPanel = document.getElementById('framedPanel');
+        const commonPanel = document.getElementById('commonPanel');
         const deviceInfoSection = document.getElementById('deviceInfoSection');
-        const deviceInfoPre = document.getElementById('deviceInfoPre');
+        const deviceInfoList = document.getElementById('deviceInfoList');
         const liveStats = document.getElementById('liveStats');
         const disconnectedHint = document.getElementById('disconnectedHint');
         const tabFallback = document.getElementById('tabFallback');
@@ -992,19 +1204,18 @@
         const mobileSheet = document.getElementById('mobileSheet');
         const sheetChooseBtn = document.getElementById('sheetChooseBtn');
         const sheetInfoBtn = document.getElementById('sheetInfoBtn');
-        const sheetVibrateBtn = document.getElementById('sheetVibrateBtn');
         const logCountEl = document.getElementById('logCount');
         const warningEl = document.getElementById('btWarning');
         let isConnectedState = false;
         let currentProtocol = '';
         let warningDismissed = false;
         let eventCount = 0;
+        const MAX_LOG_ENTRIES = 1000;
 
         const connectBtn = document.getElementById('connectBtn');
         const chooseBtn = document.getElementById('chooseBtn');
         const disconnectBtn = document.getElementById('disconnectBtn');
         const deviceInfoBtn = document.getElementById('deviceInfoBtn');
-        const vibrateBtn = document.getElementById('vibrateBtn');
 
         const classicButtons = [
             'textModeBtn', 'controllerModeBtn', 'controllerTextModeBtn', 'rawModeBtn',
@@ -1012,36 +1223,11 @@
         ].map((id) => document.getElementById(id));
 
         const framedButtons = [
-            'setupBtn',
-            'modelDetectionOnBtn', 'modelDetectionOffBtn', 'modelDetectionGetBtn',
-            'imuMotionOnBtn', 'imuMotionOffBtn', 'imuMotionGetBtn',
-            'rawImuOnBtn', 'rawImuOffBtn',
-            'standbyGestureOnBtn', 'standbyGestureOffBtn',
-            'modelTappingBtn', 'modelAirGestureBtn', 'getVisionModelBtn',
-            'modeTriggerBtn', 'modeStreamOnTriggerBtn', 'modeStreamBtn', 'getVisionModeBtn',
-            'imuSensBtn', 'getImuSensBtn', 'standbyOnBtn', 'standbyOffBtn', 'standbyQueryBtn',
+            'getAllBtn', 'setupBtn', 'modelDetectionBtn', 'imuMotionBtn', 'rawImuBtn',
+            'modelTappingBtn', 'modelAirGestureBtn', 'modeTriggerBtn', 'modeStreamOnTriggerBtn', 'modeStreamBtn',
+            'gestureFilteredBtn', 'gestureRawBtn', 'imuSensBtn', 'standbyBtn', 'standbyGestureBtn',
+            'knobStartBtn', 'knobResetBtn',
         ].map((id) => document.getElementById(id));
-
-        const featureUi = {
-            [DeviceFeatures.MODEL_DETECTION]: {
-                stateEl: document.getElementById('modelDetectionState'),
-            },
-            [DeviceFeatures.IMU_MOTION_DATA]: {
-                stateEl: document.getElementById('imuMotionState'),
-            },
-            [DeviceFeatures.RAW_IMU_DATA]: {
-                stateEl: document.getElementById('rawImuState'),
-            },
-            [DeviceFeatures.STANDBY_GESTURE_DETECTION]: {
-                stateEl: document.getElementById('standbyGestureState'),
-            },
-        };
-        const featureState = {
-            [DeviceFeatures.MODEL_DETECTION]: null,
-            [DeviceFeatures.IMU_MOTION_DATA]: null,
-            [DeviceFeatures.RAW_IMU_DATA]: null,
-            [DeviceFeatures.STANDBY_GESTURE_DETECTION]: null,
-        };
 
         const stats = { taps: 0, gestures: 0, motion: 0, raw: 0 };
         let motionWindow = [];
@@ -1052,6 +1238,7 @@
                 const on = btn.dataset.tab === tabId;
                 btn.classList.toggle('is-active', on);
                 btn.setAttribute('aria-selected', on ? 'true' : 'false');
+                if (on && mobileMq.matches) btn.scrollIntoView({ block: 'nearest', inline: 'center' });
             });
             document.querySelectorAll('.tab-panel').forEach((panel) => {
                 panel.classList.toggle('is-active', panel.dataset.tab === tabId);
@@ -1148,7 +1335,6 @@
         });
         sheetChooseBtn.addEventListener('click', () => { closeSheet(); chooseBtn.click(); });
         sheetInfoBtn.addEventListener('click', () => { deviceInfoBtn.click(); });
-        sheetVibrateBtn.addEventListener('click', () => { vibrateBtn.click(); });
         mobileConnectBtn.addEventListener('click', () => {
             if (isConnectedState) disconnectBtn.click();
             else connectBtn.click();
@@ -1177,7 +1363,6 @@
             mobileConnectBtn.disabled = isConnectedState ? disconnectBtn.disabled : connectBtn.disabled;
             sheetChooseBtn.disabled = chooseBtn.disabled;
             sheetInfoBtn.disabled = deviceInfoBtn.disabled;
-            sheetVibrateBtn.disabled = vibrateBtn.disabled;
             document.getElementById('sheetDeviceName').textContent = name;
             document.getElementById('sheetStateLabel').textContent = isConnectedState ? 'Connected' : 'Disconnected';
             const serialText = serialEl.classList.contains('hidden') ? '' : serialEl.textContent.replace(/^Serial:\s*/, '');
@@ -1225,21 +1410,6 @@
             updateStats();
         }
 
-        function renderFeatureState(feature) {
-            const ui = featureUi[feature];
-            if (!ui) return;
-            const value = featureState[feature];
-            ui.stateEl.className = 'feature-state ' + (value === true ? 'on' : value === false ? 'off' : 'unknown');
-            ui.stateEl.textContent = value === true ? 'ON' : value === false ? 'OFF' : '—';
-        }
-
-        function resetFeatureState() {
-            for (const feature of Object.keys(featureState)) {
-                featureState[feature] = null;
-                renderFeatureState(Number(feature));
-            }
-        }
-
         function getEnabledFilters() {
             const enabled = new Set();
             logFilters.forEach((cb) => { if (cb.checked) enabled.add(cb.value); });
@@ -1263,9 +1433,11 @@
             entry.innerHTML = `<span class="timestamp">[${time}]</span>${message}`;
             entry.style.display = getEnabledFilters().has(type) ? 'block' : 'none';
             logEl.appendChild(entry);
+            while (logEl.childElementCount > MAX_LOG_ENTRIES) logEl.firstElementChild.remove();
             logEl.scrollTop = logEl.scrollHeight;
             eventCount += 1;
             updateLogCount();
+            return entry;
         }
 
         function setPanelButtons(buttons, enabled) {
@@ -1283,16 +1455,25 @@
             chooseBtn.disabled = connected;
             disconnectBtn.disabled = !connected;
             deviceInfoBtn.disabled = !connected;
-            vibrateBtn.disabled = !connected;
 
             const isClassic = connected && protocol === 'TapSDKWeb';
             const isFramed = connected && protocol === 'TapSDKWeb2';
             classicPanel.classList.toggle('hidden', !isClassic);
             framedPanel.classList.toggle('hidden', !isFramed);
+            commonPanel.classList.toggle('hidden', !connected);
+            document.querySelector('.tab-btn[data-tab="input"]').classList.toggle('hidden', isFramed);
+            for (const el of batteryEls) el.classList.toggle('hidden', !connected);
+            if (!connected) {
+                batteryCharacteristic = null;
+                renderDeviceInfo(null);
+                renderBattery(null);
+            }
             liveStats.classList.toggle('hidden', !isFramed);
             disconnectedHint.classList.toggle('hidden', connected);
             setPanelButtons(classicButtons, isClassic);
             setPanelButtons(framedButtons, isFramed);
+            stopHaptics();
+            resetDeviceState();
 
             if (isClassic) setActiveTab('input');
             else if (isFramed) setActiveTab('features');
@@ -1303,7 +1484,6 @@
                 deviceInfoSection.open = false;
                 serialEl.classList.add('hidden');
                 serialEl.textContent = '';
-                resetFeatureState();
                 resetStats();
             }
             syncMobileChrome();
@@ -1365,17 +1545,14 @@
             current.registerTapEvents((_id, data) => {
                 stats.taps += 1;
                 updateStats();
+                logModelOutput(`TAP ${data[0]}`);
                 log(`Tap: ${data[0]}`, 'tap');
             });
-            current.registerAirGestureEvents((_id, data) => {
-                stats.gestures += 1;
-                gestureWindow.push(Date.now());
-                updateStats();
-                const code = data[0];
-                const name = Object.entries(UnifiedAirGestures).find(([, v]) => v === code)?.[0] ?? code;
-                log(`Gesture: ${name}`, 'gesture');
-            });
+            // Raw codes, so the log can show every model output. The page then runs the filter
+            // the SDK applies by default. Most apps only need registerAirGestureEvents(callback).
+            current.registerAirGestureEvents(onFramedGesture, { raw: true });
             current.registerImuMotionDataEvents((_id, [vx, vy, prox, euler]) => {
+                turnKnob(euler[0]);
                 stats.motion += 1;
                 motionWindow.push(Date.now());
                 updateStats();
@@ -1389,9 +1566,657 @@
                 }
             });
             current.registerStandbyStateEvents((_id, standby) => {
-                log(`Standby event: ${standby}`, 'standby');
+                setState('standby', standby);
             });
         }
+
+        // Air gestures (TapSDKWeb2)
+        const NONE = UnifiedAirGestures.COMBINED_GESTURE_NONE;
+        const gestureFilteredBtn = document.getElementById('gestureFilteredBtn');
+        const gestureRawBtn = document.getElementById('gestureRawBtn');
+        const gestureReadout = document.getElementById('gestureReadout');
+        const gestureFilter = new GesturePostprocessor();
+        let gestureRaw = false;
+        let currentGesture = NONE;
+        let lastGestureText = '';
+
+        function gestureText(code) {
+            const name = UnifiedAirGestures[code]?.replace('COMBINED_GESTURE_', '') ?? 'UNKNOWN';
+            return `${name} (${code})`;
+        }
+
+        function renderGesture() {
+            gestureReadout.textContent = currentGesture !== NONE
+                ? gestureText(currentGesture)
+                : `Idle${lastGestureText ? ` (last: ${lastGestureText})` : ''}`;
+        }
+
+        function resetGestureState() {
+            gestureFilter.reset();
+            currentGesture = NONE;
+            lastGestureText = '';
+            renderGesture();
+            resetKnob();
+        }
+
+        // Grouped: one line per run of equal outputs, with a count, so idle codes do not flood
+        // the log. Not grouped: one line per output.
+        const groupModelOutput = document.getElementById('groupModelOutput');
+        let modelRun = { text: '', count: 0, entry: null };
+
+        function logModelOutput(text) {
+            if (groupModelOutput.checked && text === modelRun.text && modelRun.entry?.isConnected) {
+                modelRun.count += 1;
+                modelRun.entry.lastChild.textContent = `Model output: ${text} ×${modelRun.count}`;
+                return;
+            }
+            modelRun = { text, count: 1, entry: log(`Model output: ${text}`, 'model') };
+        }
+
+        function onFramedGesture(_id, data) {
+            logModelOutput(gestureText(data[0]));
+            if (states.standby === true) return;
+            const code = gestureRaw ? data[0] : gestureFilter.processCode(data[0]);
+            const previous = currentGesture;
+            currentGesture = code;
+            feedKnob(code);
+            if (code === NONE) {
+                if (previous !== NONE) renderGesture();
+                if (!gestureRaw && previous >= UnifiedAirGestures.COMBINED_GESTURE_AB_HOLD) {
+                    log(`Gesture released: ${gestureText(previous)}`, 'gesture');
+                }
+                return;
+            }
+            // The filter repeats the code while a hold lasts. Log a hold once.
+            if (!gestureRaw && code === previous) return;
+            lastGestureText = gestureText(code);
+            renderGesture();
+            stats.gestures += 1;
+            gestureWindow.push(Date.now());
+            updateStats();
+            log(`Gesture${gestureRaw ? ' (raw)' : ''}: ${lastGestureText}`, 'gesture');
+        }
+
+        function setPressed(btn, on) {
+            btn.className = on ? 'btn-primary' : 'btn-secondary';
+            btn.setAttribute('aria-pressed', String(on));
+        }
+
+        function setGestureRaw(raw) {
+            gestureRaw = raw;
+            setPressed(gestureFilteredBtn, !raw);
+            setPressed(gestureRawBtn, raw);
+            resetGestureState();
+            log(`Air gestures: ${raw ? 'raw' : 'filtered'} codes`, 'info');
+        }
+
+        gestureFilteredBtn.addEventListener('click', () => setGestureRaw(false));
+        gestureRawBtn.addEventListener('click', () => setGestureRaw(true));
+
+        // Device info and battery (both firmware classes)
+        const BATTERY_INTERVAL_MS = 5000;
+        const batteryEls = document.querySelectorAll('.battery');
+        const DEVICE_INFO_LABELS = {
+            name: 'Name',
+            serialNumber: 'Serial number',
+            manufacturer: 'Manufacturer',
+            modelVersion: 'Model version',
+            hardwareRevision: 'Hardware revision',
+            softwareRevision: 'Software revision',
+            fwVersion: 'Firmware version',
+            fwVersion2: 'Firmware version 2',
+            batteryLevel: 'Battery',
+        };
+        let batteryLevel = null;
+        let batteryCharacteristic = null;
+        let batteryPending = false;
+
+        function renderBattery(level) {
+            batteryLevel = level;
+            const known = level !== null;
+            const percent = known ? Math.min(100, level) : 0;
+            const text = known ? `${percent}%` : '—';
+            for (const el of batteryEls) {
+                el.classList.toggle('is-low', known && percent <= 15);
+                el.classList.toggle('is-medium', known && percent > 15 && percent <= 30);
+                el.querySelector('.battery-fill').style.width = `${percent}%`;
+                el.querySelector('.battery-text').textContent = text;
+                el.title = known ? `Battery ${text}` : 'Battery level not available';
+                el.setAttribute('aria-label', el.title);
+            }
+            const row = document.getElementById('infoBattery');
+            if (row) row.textContent = text;
+        }
+
+        function renderDeviceInfo(info) {
+            document.getElementById('summaryName').textContent = info?.name ?? '';
+            document.getElementById('summaryFirmware').textContent = info?.fwVersion ? `Firmware: ${info.fwVersion}` : '';
+            deviceInfoList.replaceChildren(...(info ? Object.entries(DEVICE_INFO_LABELS) : []).map(([key, label]) => {
+                const item = document.createElement('div');
+                const term = document.createElement('dt');
+                const value = document.createElement('dd');
+                term.textContent = label;
+                value.textContent = info[key] ?? '—';
+                if (key === 'batteryLevel') value.id = 'infoBattery';
+                item.append(term, value);
+                return item;
+            }));
+        }
+
+        // Both reads share the state read queue, so they never overlap it.
+        async function readInfo() {
+            readsPending += 1;
+            const reading = readQueue.then(async () => {
+                const current = sdk;
+                if (!current) return;
+                const info = await current.getDeviceInfo();
+                if (sdk !== current) return;
+                renderDeviceInfo(info);
+                renderBattery(info.batteryLevel ?? batteryLevel);
+                deviceInfoSection.classList.remove('hidden');
+            }).finally(() => { readsPending -= 1; });
+            readQueue = reading.catch(() => {});
+            return reading;
+        }
+
+        // One small read. getDeviceInfo() reads every field, which is too much for a timer.
+        function readBattery() {
+            if (batteryPending) return;
+            batteryPending = true;
+            readsPending += 1;
+            readQueue = readQueue.then(async () => {
+                const current = sdk;
+                if (!current) return;
+                if (!batteryCharacteristic) {
+                    const [device] = await getPermittedDevices(); // the connected Tap is first
+                    const service = await device.gatt.getPrimaryService(BATTERY_SERVICE);
+                    const characteristic = await service.getCharacteristic('battery_level');
+                    if (sdk !== current) return;
+                    batteryCharacteristic = characteristic;
+                }
+                const value = await batteryCharacteristic.readValue();
+                if (sdk === current) renderBattery(value.getUint8(0));
+            }).catch(() => {}).finally(() => { // a failed read keeps the last level
+                readsPending -= 1;
+                batteryPending = false;
+            });
+        }
+
+        setInterval(() => { if (sdk) readBattery(); }, BATTERY_INTERVAL_MS);
+
+        // Device state (TapSDKWeb2). The page shows what the Tap reports, not what was clicked.
+        const onOff = (value) => (value ? 'on' : 'off');
+        const featureEntry = (label, id, feature) => ({
+            label,
+            text: onOff,
+            read: (current) => current.getFeature(feature),
+            write: (current, value) => current.setFeature(feature, value),
+            render: (value) => renderToggle(id, value, ['ON', 'OFF'], ['Disable', 'Enable']),
+        });
+        const STATES = {
+            modelDetection: featureEntry('Model detection', 'modelDetection', DeviceFeatures.MODEL_DETECTION),
+            imuMotion: featureEntry('IMU motion data', 'imuMotion', DeviceFeatures.IMU_MOTION_DATA),
+            rawImu: featureEntry('Raw IMU data', 'rawImu', DeviceFeatures.RAW_IMU_DATA),
+            standbyGesture: featureEntry('Standby gesture detection', 'standbyGesture', DeviceFeatures.STANDBY_GESTURE_DETECTION),
+            standby: {
+                label: 'Device state',
+                text: (value) => (value ? 'standby' : 'active'),
+                read: (current) => current.getStandbyState(),
+                write: (current, value) => current.setStandbyState(value),
+                render: (value) => renderToggle('standby', value, ['STANDBY', 'ACTIVE'], ['Wake', 'Enter Standby']),
+            },
+            visionModel: {
+                label: 'Vision model',
+                text: (value) => ModelTypes[value] ?? value,
+                read: (current) => current.getVisionSensorModel(),
+                write: (current, value) => current.setVisionSensorModel(value),
+                render: (value) => renderChoice(MODEL_BUTTONS, value),
+            },
+            visionMode: {
+                label: 'Camera mode',
+                text: (value) => VisionSensorOpModes[value] ?? value,
+                read: (current) => current.getVisionSensorOpMode(),
+                write: (current, value) => current.setVisionSensorOpMode(value),
+                render: (value) => renderChoice(MODE_BUTTONS, value),
+            },
+            imuSensitivity: {
+                label: 'IMU sensitivity',
+                text: ([gyro, accl]) => `gyro ${ImuGyroSensitivity[gyro] ?? gyro}, accelerometer ${ImuAcclSensitivity[accl] ?? accl}`,
+                read: (current) => current.getImuSensitivity(),
+                render: (value) => {
+                    document.getElementById('imuSensReadout').textContent =
+                        value === null ? '—' : STATES.imuSensitivity.text(value);
+                },
+            },
+        };
+        const STATE_KEYS = Object.keys(STATES);
+        const MODEL_BUTTONS = { modelTappingBtn: ModelTypes.TAPPING, modelAirGestureBtn: ModelTypes.AIR_GESTURE };
+        const MODE_BUTTONS = {
+            modeTriggerBtn: VisionSensorOpModes.TRIGGER,
+            modeStreamOnTriggerBtn: VisionSensorOpModes.STREAM_ON_TRIGGER,
+            modeStreamBtn: VisionSensorOpModes.STREAM,
+        };
+        const MAX_MISSES = 3; // the automatic update then skips a state until Get All
+        const autoRefresh = document.getElementById('autoRefresh');
+        const stateUpdated = document.getElementById('stateUpdated');
+        const states = Object.fromEntries(STATE_KEYS.map((key) => [key, null]));
+        const misses = {};
+        const changing = new Set();
+        let readQueue = Promise.resolve();
+        let readsPending = 0;
+
+        const framedSdk = () => (sdk && isTapSDKWeb2(sdk) ? sdk : null);
+
+        function renderToggle(id, value, badges, actions) {
+            const badge = document.getElementById(`${id}State`);
+            const btn = document.getElementById(`${id}Btn`);
+            const good = id === 'standby' ? value === false : value === true;
+            badge.className = `feature-state ${value === null ? 'unknown' : good ? 'on' : 'off'}`;
+            badge.textContent = value === null ? '—' : badges[value ? 0 : 1];
+            btn.textContent = actions[value ? 0 : 1];
+            btn.className = id === 'standby'
+                ? (value ? 'btn-success' : 'btn-secondary')
+                : (value ? 'btn-danger' : 'btn-success');
+        }
+
+        function renderChoice(buttons, value) {
+            for (const [id, option] of Object.entries(buttons)) setPressed(document.getElementById(id), option === value);
+        }
+
+        function setState(key, value) {
+            const previous = states[key];
+            states[key] = value;
+            STATES[key].render(value);
+            if (key === 'standbyGesture') {
+                document.getElementById('hostOnlyHint').classList.toggle('hidden', value !== false);
+            }
+            if (value === null || value === previous) return;
+            if (key === 'standby') {
+                log(`Standby state: ${STATES.standby.text(value)}`, 'standby');
+                if (value) resetGestureState();
+            }
+            if (key === 'visionModel') resetGestureState();
+        }
+
+        function resetDeviceState() {
+            for (const key of STATE_KEYS) {
+                misses[key] = 0;
+                setState(key, null);
+            }
+            stateUpdated.textContent = '';
+            changing.clear();
+            stopKnob(false);
+            resetGestureState();
+        }
+
+        // Reads run one batch at a time: the SDK keeps one pending request per state.
+        function readStates(keys) {
+            readsPending += 1;
+            readQueue = readQueue.then(async () => {
+                const current = framedSdk();
+                if (!current) return;
+                await Promise.all(keys.map(async (key) => {
+                    try {
+                        const value = await STATES[key].read(current);
+                        if (sdk !== current) return;
+                        misses[key] = 0;
+                        setState(key, value);
+                    } catch {
+                        if (sdk === current) misses[key] += 1;
+                    }
+                }));
+                if (sdk === current && keys.some((key) => misses[key] === 0)) {
+                    stateUpdated.textContent = `Updated ${new Date().toLocaleTimeString('en-US', { hour12: false })}`;
+                }
+            }).finally(() => { readsPending -= 1; });
+            return readQueue;
+        }
+
+        async function getAllStates() {
+            const current = framedSdk();
+            if (!current) return;
+            for (const key of STATE_KEYS) misses[key] = 0;
+            await readStates(STATE_KEYS);
+            if (sdk !== current) return;
+            const answered = STATE_KEYS.filter((key) => misses[key] === 0);
+            const silent = STATE_KEYS.filter((key) => misses[key] > 0);
+            if (answered.length) {
+                log(answered.map((key) => `${STATES[key].label}: ${STATES[key].text(states[key])}`).join(' | '), 'info');
+            }
+            if (silent.length) log(`No answer from the Tap for: ${silent.map((key) => STATES[key].label).join(', ')}`, 'error');
+        }
+
+        // Write, then read back. Returns true when the Tap reports the new value.
+        async function changeState(key, value) {
+            const current = framedSdk();
+            if (!current || changing.has(key)) return false;
+            const { label, text, write } = STATES[key];
+            changing.add(key);
+            try {
+                await write(current, value);
+                await readStates([key]);
+                if (sdk !== current) return false;
+                // No answer: show the value we sent.
+                if (misses[key] > 0) setState(key, value);
+                const done = states[key] === value;
+                if (!done) log(`${label} is still ${text(states[key])}`, 'error');
+                else if (key !== 'standby') log(`${label}: ${text(value)}`, 'info'); // setState logs standby
+                return done;
+            } catch (err) {
+                if (sdk === current) log(`${label} error: ${err.message || err}`, 'error');
+                return false;
+            } finally {
+                changing.delete(key);
+            }
+        }
+
+        document.getElementById('getAllBtn').addEventListener('click', () => {
+            void getAllStates();
+            readBattery();
+        });
+        setInterval(() => {
+            if (!autoRefresh.checked || readsPending > 0 || !framedSdk()) return;
+            const keys = STATE_KEYS.filter((key) => misses[key] < MAX_MISSES);
+            if (keys.length) void readStates(keys);
+        }, 1000);
+
+        for (const key of ['modelDetection', 'imuMotion', 'rawImu', 'standbyGesture', 'standby']) {
+            document.getElementById(`${key}Btn`).addEventListener('click', () => changeState(key, states[key] !== true));
+        }
+        for (const [key, buttons] of [['visionModel', MODEL_BUTTONS], ['visionMode', MODE_BUTTONS]]) {
+            for (const [id, value] of Object.entries(buttons)) {
+                document.getElementById(id).addEventListener('click', () => changeState(key, value));
+            }
+        }
+
+        async function startAirGestures() {
+            return await changeState('modelDetection', true)
+                && await changeState('visionModel', ModelTypes.AIR_GESTURE)
+                && await changeState('visionMode', VisionSensorOpModes.STREAM);
+        }
+
+        // Knob: hold a pinch and twist. KnobTracker is a plain JS copy of
+        // plugins/tap-web-sdk/skills/tap-knob/scripts/knob.ts. Keep the two in step.
+        const KNOB_NAMES = ['Index pinch', 'Middle pinch', 'Ring pinch', 'Pinky pinch'];
+        const HOLD_CODES = { 110: 0, 111: 1, 112: 2, 113: 3 };
+
+        function wrapDegrees(delta) {
+            return ((((delta + 180) % 360) + 360) % 360) - 180;
+        }
+
+        class KnobTracker {
+            constructor(stepDeg = 2, releaseAfter = 1, clockwiseIncreases = true) {
+                this.stepDeg = stepDeg;
+                this.releaseAfter = releaseAfter;
+                this.clockwiseIncreases = clockwiseIncreases;
+                this.active = null;
+                this.anchor = null;
+                this.noneCount = 0;
+            }
+
+            onGesture(code) {
+                if (code === NONE) {
+                    if (this.active === null) return null;
+                    this.noneCount += 1;
+                    if (this.noneCount < this.releaseAfter) return null;
+                    this.active = null;
+                    this.anchor = null;
+                    return 'release';
+                }
+                this.noneCount = 0;
+                const knob = HOLD_CODES[code];
+                if (knob === undefined || knob === this.active) return null;
+                this.active = knob;
+                this.anchor = null;
+                return 'start';
+            }
+
+            onRoll(roll) {
+                if (this.active === null) return 0;
+                if (this.anchor === null) {
+                    this.anchor = roll;
+                    return 0;
+                }
+                const steps = Math.trunc(wrapDegrees(roll - this.anchor) / this.stepDeg);
+                if (!steps) return 0;
+                this.anchor = wrapDegrees(this.anchor + steps * this.stepDeg);
+                return this.clockwiseIncreases ? -steps : steps;
+            }
+        }
+
+        const knobStepInput = document.getElementById('knobStep');
+        const knobClockwiseInput = document.getElementById('knobClockwise');
+        const knobValues = [50, 50, 50, 50];
+        const knobRows = KNOB_NAMES.map((name) => {
+            const row = document.createElement('div');
+            row.className = 'knob-row';
+            row.innerHTML = `<span>${name}</span><div class="knob-track"><div class="knob-fill"></div></div><span class="knob-value"></span>`;
+            document.getElementById('knobRows').appendChild(row);
+            return row;
+        });
+        const knobStartBtn = document.getElementById('knobStartBtn');
+        let knob = new KnobTracker();
+        let knobRunning = false;
+        let knobTurnedOn = [];
+
+        function renderKnobs() {
+            knobRows.forEach((row, i) => {
+                row.classList.toggle('is-grabbed', knob.active === i);
+                row.querySelector('.knob-fill').style.width = `${knobValues[i]}%`;
+                row.querySelector('.knob-value').textContent = String(knobValues[i]);
+            });
+        }
+
+        // New tracker with the current settings. Drops any grab and keeps the values.
+        function resetKnob() {
+            const stepDeg = Math.min(45, Math.max(1, Number(knobStepInput.value) || 2));
+            knobStepInput.value = String(stepDeg);
+            // Filtered codes are already debounced. Raw codes are not, so wait for more idle codes.
+            knob = new KnobTracker(stepDeg, gestureRaw ? 4 : 1, knobClockwiseInput.checked);
+            document.getElementById('knobCodesHint').textContent =
+                `Using ${gestureRaw ? 'raw' : 'filtered'} gesture codes. Change this in the Vision tab.`;
+            renderKnobs();
+        }
+
+        function setKnobRunning(running) {
+            knobRunning = running;
+            knobStartBtn.textContent = running ? 'Stop Knob' : 'Start Knob';
+            knobStartBtn.className = running ? 'btn-danger' : 'btn-accent';
+            resetKnob();
+        }
+
+        async function startKnob() {
+            const current = sdk;
+            knobTurnedOn = ['imuMotion', 'modelDetection'].filter((key) => states[key] !== true);
+            const ready = await startAirGestures() && await changeState('imuMotion', true);
+            if (!ready || sdk !== current) return;
+            setKnobRunning(true);
+            log('Knob started. Hold a pinch and twist.', 'state');
+        }
+
+        async function stopKnob(restore = true) {
+            const turnedOn = knobTurnedOn;
+            knobTurnedOn = [];
+            setKnobRunning(false);
+            if (!restore) return;
+            log('Knob stopped', 'state');
+            for (const key of turnedOn) await changeState(key, false);
+        }
+
+        knobStartBtn.addEventListener('click', async () => {
+            knobStartBtn.disabled = true;
+            await (knobRunning ? stopKnob() : startKnob());
+            knobStartBtn.disabled = !framedSdk();
+        });
+
+        function feedKnob(code) {
+            if (!knobRunning) return;
+            const held = knob.active;
+            const event = knob.onGesture(code);
+            if (!event) return;
+            log(event === 'start'
+                ? `Knob grabbed: ${KNOB_NAMES[knob.active]}`
+                : `Knob released: ${KNOB_NAMES[held]} = ${knobValues[held]}`, 'state');
+            renderKnobs();
+        }
+
+        function turnKnob(roll) {
+            const steps = knob.onRoll(roll);
+            if (!steps) return;
+            const i = knob.active;
+            knobValues[i] = Math.max(0, Math.min(100, knobValues[i] + steps));
+            renderKnobs();
+        }
+
+        knobStepInput.addEventListener('change', resetKnob);
+        knobClockwiseInput.addEventListener('change', resetKnob);
+        document.getElementById('knobResetBtn').addEventListener('click', () => {
+            knobValues.fill(50);
+            renderKnobs();
+        });
+
+        // Haptic tester (both firmware classes)
+        const TRASH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+        const HAPTIC_MAX_PULSES = 9; // 9 pulses + 8 pauses = 17 of the 18 values
+        const hapticPulsesEl = document.getElementById('hapticPulses');
+        const hapticRepeats = document.getElementById('hapticRepeats');
+        const hapticGap = document.getElementById('hapticGap');
+        const hapticPlayBtn = document.getElementById('hapticPlayBtn');
+        const hapticStopBtn = document.getElementById('hapticStopBtn');
+        const hapticAddBtn = document.getElementById('hapticAddBtn');
+        let hapticPattern = [100]; // on, off, on, ... in ms
+        let hapticRun = 0;
+        let hapticPlaying = false;
+
+        const clampInt = (value, min, max, step = 1) =>
+            Math.min(max, Math.max(min, Math.round((Number(value) || 0) / step) * step));
+        const hapticTotal = (pattern) => pattern.reduce((sum, ms) => sum + ms, 0);
+
+        function hapticWarnings(pattern) {
+            const pulses = pattern.filter((_, i) => i % 2 === 0);
+            const pauses = pattern.filter((_, i) => i % 2 === 1);
+            const out = [];
+            if (pulses.length === 1 && pulses[0] < 100) out.push('A single haptic should be at least 100 ms.');
+            if (pulses.length > 1) {
+                const shortest = Math.min(...pulses);
+                if (shortest < 40) out.push('Burst pulses should be at least 50 ms (40 ms on TapBand).');
+                else if (shortest < 50) out.push('Burst pulses under 50 ms are for TapBand only. Use at least 50 ms on TapXR and Tap Strap.');
+            }
+            if (pulses.length > 3) out.push('Use at most 3 pulses in a burst.');
+            if (pauses.some((ms) => ms < 100)) out.push('Pause at least 100 ms between pulses.');
+            return out;
+        }
+
+        function hapticInput(index, label) {
+            const wrap = document.createElement('label');
+            const input = document.createElement('input');
+            input.className = 'num-input';
+            input.type = 'number';
+            input.min = '10';
+            input.max = '2550';
+            input.step = '10';
+            input.value = String(hapticPattern[index]);
+            input.addEventListener('change', () => {
+                hapticPattern[index] = clampInt(input.value, 10, 2550, 10);
+                renderHaptics();
+            });
+            wrap.append(`${label} `, input, ' ms');
+            return wrap;
+        }
+
+        function renderHaptics() {
+            const pulseCount = Math.ceil(hapticPattern.length / 2);
+            hapticPulsesEl.replaceChildren(...Array.from({ length: pulseCount }, (_, i) => {
+                const row = document.createElement('div');
+                row.className = 'pulse-row';
+                const name = document.createElement('span');
+                name.className = 'pulse-name';
+                name.textContent = `Pulse ${i + 1}`;
+                row.append(name);
+                if (i > 0) row.append(hapticInput(i * 2 - 1, 'Pause'));
+                row.append(hapticInput(i * 2, 'On'));
+                if (pulseCount > 1) {
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'pulse-remove';
+                    remove.innerHTML = TRASH_ICON;
+                    remove.title = 'Remove pulse';
+                    remove.setAttribute('aria-label', `Remove pulse ${i + 1}`);
+                    remove.addEventListener('click', () => {
+                        hapticPattern.splice(i === 0 ? 0 : i * 2 - 1, 2);
+                        renderHaptics();
+                    });
+                    row.append(remove);
+                }
+                return row;
+            }));
+            document.getElementById('hapticTimeline').replaceChildren(...hapticPattern.map((ms, i) => {
+                const bar = document.createElement('span');
+                bar.className = i % 2 === 0 ? 'on' : 'off';
+                bar.style.flex = `${ms} 1 0`;
+                return bar;
+            }));
+            document.getElementById('hapticSummary').textContent =
+                `sendVibrationSequence([${hapticPattern.join(', ')}])  // ${hapticTotal(hapticPattern)} ms`;
+            const warnings = hapticWarnings(hapticPattern);
+            const warningsEl = document.getElementById('hapticWarnings');
+            warningsEl.classList.toggle('hidden', warnings.length === 0);
+            warningsEl.querySelector('ul').replaceChildren(...warnings.map((text) => {
+                const item = document.createElement('li');
+                item.textContent = text;
+                return item;
+            }));
+            renderHapticButtons();
+        }
+
+        function renderHapticButtons() {
+            const connected = isConnectedState;
+            hapticPlayBtn.disabled = !connected || hapticPlaying;
+            hapticStopBtn.disabled = !hapticPlaying;
+            hapticAddBtn.disabled = !connected || Math.ceil(hapticPattern.length / 2) >= HAPTIC_MAX_PULSES;
+        }
+
+        function stopHaptics() {
+            hapticRun += 1;
+            hapticPlaying = false;
+            renderHapticButtons();
+        }
+
+        async function playHaptics() {
+            const current = sdk;
+            if (!current || hapticPlaying) return;
+            const run = ++hapticRun;
+            const pattern = [...hapticPattern];
+            const repeats = clampInt(hapticRepeats.value, 1, 20);
+            const gap = clampInt(hapticGap.value, 0, 10000, 10);
+            hapticRepeats.value = String(repeats);
+            hapticGap.value = String(gap);
+            hapticPlaying = true;
+            renderHapticButtons();
+            try {
+                // One write per repeat, so repeats do not use up the 18-value limit.
+                for (let i = 0; i < repeats; i += 1) {
+                    await current.sendVibrationSequence(pattern);
+                    if (run !== hapticRun) return;
+                    log(`Haptic ${i + 1}/${repeats}: [${pattern.join(', ')}]`, 'info');
+                    if (i < repeats - 1) {
+                        await new Promise((resolve) => setTimeout(resolve, hapticTotal(pattern) + gap));
+                        if (run !== hapticRun) return;
+                    }
+                }
+            } catch (err) {
+                log(`Haptic error: ${err.message || err}`, 'error');
+            } finally {
+                if (run === hapticRun) stopHaptics();
+            }
+        }
+
+        hapticAddBtn.addEventListener('click', () => { hapticPattern.push(100, 100); renderHaptics(); });
+        hapticPlayBtn.addEventListener('click', playHaptics);
+        hapticStopBtn.addEventListener('click', () => {
+            stopHaptics();
+            log('Haptic repeats stopped', 'info');
+        });
 
         function setConnecting(busy) {
             connectBtn.disabled = busy;
@@ -1412,11 +2237,13 @@
                     }
                     setConnected(true, 'TapSDKWeb2');
                     log(`TapSDKWeb2 — ${sdk.identifier}`, 'info');
+                    void getAllStates();
                 } else {
                     wireClassic(sdk);
                     setConnected(true, 'TapSDKWeb');
                     log(`TapSDKWeb — ${sdk.identifier}`, 'info');
                 }
+                readInfo().catch((err) => log(`Device info error: ${err.message || err}`, 'error'));
             } catch (err) {
                 setConnecting(false);
                 log(`Connection error: ${err.message || err}`, 'error');
@@ -1443,20 +2270,13 @@
         deviceInfoBtn.addEventListener('click', async () => {
             if (!sdk) return;
             try {
-                const info = await sdk.getDeviceInfo();
-                deviceInfoPre.textContent = JSON.stringify(info, null, 2);
-                deviceInfoSection.classList.remove('hidden');
+                await readInfo();
+                if (!sdk) return;
                 deviceInfoSection.open = true;
                 log('Device info loaded', 'info');
             } catch (err) {
                 log(`Device info error: ${err.message || err}`, 'error');
             }
-        });
-
-        vibrateBtn.addEventListener('click', async () => {
-            if (!sdk) return;
-            await sdk.sendVibrationSequence([100, 200, 100, 200, 500]);
-            log('Vibration sent', 'info');
         });
 
         // TapSDKWeb handlers
@@ -1502,107 +2322,22 @@
         });
 
         // TapSDKWeb2 handlers
-        async function setDeviceFeature(feature, enable) {
-            if (!sdk || !isTapSDKWeb2(sdk)) return;
-            await sdk.setFeature(feature, enable);
-            featureState[feature] = enable;
-            renderFeatureState(feature);
-            log(`Feature ${feature} => ${enable}`, 'info');
-        }
-
-        document.getElementById('modelDetectionOnBtn').addEventListener('click', () => setDeviceFeature(DeviceFeatures.MODEL_DETECTION, true));
-        document.getElementById('modelDetectionOffBtn').addEventListener('click', () => setDeviceFeature(DeviceFeatures.MODEL_DETECTION, false));
-        document.getElementById('imuMotionOnBtn').addEventListener('click', () => setDeviceFeature(DeviceFeatures.IMU_MOTION_DATA, true));
-        document.getElementById('imuMotionOffBtn').addEventListener('click', () => setDeviceFeature(DeviceFeatures.IMU_MOTION_DATA, false));
-        document.getElementById('rawImuOnBtn').addEventListener('click', () => setDeviceFeature(DeviceFeatures.RAW_IMU_DATA, true));
-        document.getElementById('rawImuOffBtn').addEventListener('click', () => setDeviceFeature(DeviceFeatures.RAW_IMU_DATA, false));
-        document.getElementById('standbyGestureOnBtn').addEventListener('click', () => setDeviceFeature(DeviceFeatures.STANDBY_GESTURE_DETECTION, true));
-        document.getElementById('standbyGestureOffBtn').addEventListener('click', () => setDeviceFeature(DeviceFeatures.STANDBY_GESTURE_DETECTION, false));
-
-        document.getElementById('modelDetectionGetBtn').addEventListener('click', async () => {
-            if (!sdk || !isTapSDKWeb2(sdk)) return;
-            const value = await sdk.getFeature(DeviceFeatures.MODEL_DETECTION);
-            featureState[DeviceFeatures.MODEL_DETECTION] = value;
-            renderFeatureState(DeviceFeatures.MODEL_DETECTION);
-            log(`getFeature(MODEL_DETECTION)=${value}`, 'info');
-        });
-        document.getElementById('imuMotionGetBtn').addEventListener('click', async () => {
-            if (!sdk || !isTapSDKWeb2(sdk)) return;
-            const value = await sdk.getFeature(DeviceFeatures.IMU_MOTION_DATA);
-            featureState[DeviceFeatures.IMU_MOTION_DATA] = value;
-            renderFeatureState(DeviceFeatures.IMU_MOTION_DATA);
-            log(`getFeature(IMU_MOTION_DATA)=${value}`, 'info');
-        });
-
         document.getElementById('setupBtn').addEventListener('click', async () => {
-            if (!sdk || !isTapSDKWeb2(sdk)) return;
-            await setDeviceFeature(DeviceFeatures.MODEL_DETECTION, true);
-            await sdk.setVisionSensorModel(ModelTypes.AIR_GESTURE);
-            await sdk.setVisionSensorOpMode(VisionSensorOpModes.STREAM);
-            log('Default setup done', 'info');
-        });
-        document.getElementById('modelTappingBtn').addEventListener('click', async () => {
-            if (!sdk || !isTapSDKWeb2(sdk)) return;
-            await sdk.setVisionSensorModel(ModelTypes.TAPPING);
-            log('Vision model TAPPING', 'info');
-        });
-        document.getElementById('modelAirGestureBtn').addEventListener('click', async () => {
-            if (!sdk || !isTapSDKWeb2(sdk)) return;
-            await sdk.setVisionSensorModel(ModelTypes.AIR_GESTURE);
-            log('Vision model AIR_GESTURE', 'info');
-        });
-        document.getElementById('modeTriggerBtn').addEventListener('click', async () => {
-            if (!sdk || !isTapSDKWeb2(sdk)) return;
-            await sdk.setVisionSensorOpMode(VisionSensorOpModes.TRIGGER);
-            log('Vision TRIGGER', 'info');
-        });
-        document.getElementById('modeStreamOnTriggerBtn').addEventListener('click', async () => {
-            if (!sdk || !isTapSDKWeb2(sdk)) return;
-            await sdk.setVisionSensorOpMode(VisionSensorOpModes.STREAM_ON_TRIGGER);
-            log('Vision STREAM_ON_TRIGGER', 'info');
-        });
-        document.getElementById('modeStreamBtn').addEventListener('click', async () => {
-            if (!sdk || !isTapSDKWeb2(sdk)) return;
-            await sdk.setVisionSensorOpMode(VisionSensorOpModes.STREAM);
-            log('Vision STREAM', 'info');
+            if (await startAirGestures()) log('Default setup done', 'info');
         });
         document.getElementById('imuSensBtn').addEventListener('click', async () => {
-            if (!sdk || !isTapSDKWeb2(sdk)) return;
-            await sdk.setImuSensitivity(ImuAcclSensitivity.G4, ImuGyroSensitivity.DPS500, {
-                scaled: true,
-                fingerAcclSens: FingerAcclSensitivity.G16,
-            });
-            log('IMU sensitivity set (scaled)', 'info');
-        });
-        document.getElementById('standbyOnBtn').addEventListener('click', async () => {
-            if (!sdk || !isTapSDKWeb2(sdk)) return;
-            await sdk.setStandbyState(true);
-            log('Standby ON', 'standby');
-        });
-        document.getElementById('standbyOffBtn').addEventListener('click', async () => {
-            if (!sdk || !isTapSDKWeb2(sdk)) return;
-            await sdk.setStandbyState(false);
-            log('Standby OFF', 'standby');
-        });
-        document.getElementById('standbyQueryBtn').addEventListener('click', async () => {
-            if (!sdk || !isTapSDKWeb2(sdk)) return;
-            const value = await sdk.getStandbyState();
-            log(`getStandbyState=${value}`, 'standby');
-        });
-        document.getElementById('getVisionModeBtn').addEventListener('click', async () => {
-            if (!sdk || !isTapSDKWeb2(sdk)) return;
-            const value = await sdk.getVisionSensorOpMode();
-            log(`getVisionSensorOpMode=${value}`, 'info');
-        });
-        document.getElementById('getVisionModelBtn').addEventListener('click', async () => {
-            if (!sdk || !isTapSDKWeb2(sdk)) return;
-            const value = await sdk.getVisionSensorModel();
-            log(`getVisionSensorModel=${value}`, 'info');
-        });
-        document.getElementById('getImuSensBtn').addEventListener('click', async () => {
-            if (!sdk || !isTapSDKWeb2(sdk)) return;
-            const [gyro, xl] = await sdk.getImuSensitivity();
-            log(`getImuSensitivity gyro=${gyro} xl=${xl}`, 'info');
+            const current = framedSdk();
+            if (!current) return;
+            try {
+                await current.setImuSensitivity(ImuAcclSensitivity.G4, ImuGyroSensitivity.DPS500, {
+                    scaled: true,
+                    fingerAcclSens: FingerAcclSensitivity.G16,
+                });
+                log('IMU sensitivity set (scaled)', 'info');
+                await readStates(['imuSensitivity']);
+            } catch (err) {
+                log(`IMU sensitivity error: ${err.message || err}`, 'error');
+            }
         });
 
         document.getElementById('clearLogBtn').addEventListener('click', () => {
@@ -1615,6 +2350,7 @@
 
         placeResponsiveNodes();
         updateLogCount();
+        renderHaptics();
         log('Ready. Click Connect (reuses the last Tap) or Choose device…. Firmware detect returns TapSDKWeb or TapSDKWeb2.', 'info');
         setConnected(false);
     </script>

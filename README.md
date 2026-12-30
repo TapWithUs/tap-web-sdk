@@ -456,7 +456,10 @@ npx http-server -p 8000
 - On `TapSDKWeb`, use Controller Mode to see tap and air-gesture events
 - On `TapSDKWeb2`, use Features / Vision to enable model detection and the air-gesture model
 - Tap your fingers and perform swipes, pinches, or a fist to see events in the log
-- Test haptic feedback with the "Vibrate" button
+- Check the device details and battery level at the top right (the battery updates every 5 seconds). Click "Device Info" for the full list
+- Test haptic feedback in the Haptics tab: build a pattern, set the repeats, and click "Play"
+- On `TapSDKWeb2`, the page reads every device state each second (turn this off with "Update every second", or click "Get All")
+- On `TapSDKWeb2`, compare filtered and raw gesture codes in the Vision tab (the log's Model Output lines show every raw code), watch and control standby in the Standby tab, and hold a pinch and twist to turn a value in the Knob tab
 
 ### Troubleshooting
 
