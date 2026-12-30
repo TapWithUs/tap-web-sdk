@@ -251,7 +251,7 @@ const RAW_SENSORS_CHARACTERISTIC = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
 
 ### Air Gestures
 - `TapSDKWeb`: `registerAirGestureEvents` → `AirGestures`.
-- `TapSDKWeb2`: `registerAirGestureEvents` → `[UnifiedAirGestures]` after `MODEL_DETECTION` + `AIR_GESTURE` + `STREAM`. Codes are filtered by default. Pass `{ raw: true }` for the original codes. The filter resets on disconnect, standby, and model switch.
+- `TapSDKWeb2`: `registerAirGestureEvents` → `[UnifiedAirGestures]` after `MODEL_DETECTION` + `AIR_GESTURE` + `STREAM`. Codes are filtered by default. Pass `{ raw: true }` for the original codes. The filter resets on disconnect, standby change, and model switch.
 - TapXR developer firmware and TapBand share the same BLE API and the full gesture set (taps, thumb swipes, pinches with hold, fist with hold). TapBand is coming soon (waitlist).
 - Do not invent a firmware version number.
 

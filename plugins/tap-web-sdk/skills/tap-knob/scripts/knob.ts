@@ -19,6 +19,9 @@ export type KnobEvent = 'start' | 'release';
  *
  * Clockwise rotation is a negative change in roll. By default clockwise
  * increases the value (`clockwiseIncreases = true`).
+ *
+ * The default `releaseAfter` is for filtered codes, where NONE after a hold is
+ * already confirmed. Use 4 with `{ raw: true }`.
  */
 export class KnobTracker {
     readonly stepDeg: number;
@@ -28,7 +31,7 @@ export class KnobTracker {
     private anchor: number | null = null;
     private noneCount = 0;
 
-    constructor(stepDeg = 2, releaseAfter = 4, clockwiseIncreases = true) {
+    constructor(stepDeg = 2, releaseAfter = 1, clockwiseIncreases = true) {
         this.stepDeg = stepDeg;
         this.releaseAfter = releaseAfter;
         this.clockwiseIncreases = clockwiseIncreases;

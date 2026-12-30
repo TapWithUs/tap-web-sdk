@@ -69,6 +69,7 @@ export class TapSDKWeb2 {
     private airGestureEventCb: AirGestureEventCallback | null = null;
     private airGestureRaw = false;
     private readonly gesturePostprocessor = new GesturePostprocessor();
+    private lastStandbyState = false;
     private rawDataEventCb: RawImuDataEventCallback | null = null;
     private imuMotionDataCb: ImuMotionDataEventCallback | null = null;
     private standbyStateEventCb: StandbyStateEventCallback | null = null;
@@ -410,7 +411,11 @@ export class TapSDKWeb2 {
                 }
                 break;
             case 'standby_state':
-                this.gesturePostprocessor.reset();
+                // getStandbyState() replies arrive here too. Only a real change resets the filter.
+                if (message.data !== this.lastStandbyState) {
+                    this.lastStandbyState = message.data;
+                    this.gesturePostprocessor.reset();
+                }
                 this.resolvePendingRequest('standby_state', message.data);
                 if (this.standbyStateEventCb) {
                     this.standbyStateEventCb(identifier, message.data);
@@ -464,6 +469,7 @@ export class TapSDKWeb2 {
         this.stopKeepAlive();
         this.rejectAllPending(new Error('Disconnected'));
         this.gesturePostprocessor.reset();
+        this.lastStandbyState = false;
         if (this.disconnectionCb) {
             this.disconnectionCb(this.identifier);
         }
@@ -475,11 +481,13 @@ export class TapSDKWeb2 {
             return Promise.resolve();
         }
 
-        this.writeChain = this.writeChain.then(async () => {
+        const write = this.writeChain.then(async () => {
             await this.tapDataWriteChar!.writeValueWithResponse(writeValue.buffer as ArrayBuffer);
         });
+        // The caller gets the error. The queue continues, so one failed write does not block later writes.
+        this.writeChain = write.catch(() => {});
 
-        return this.writeChain;
+        return write;
     }
 
     private startKeepAlive(): void {

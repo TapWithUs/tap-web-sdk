@@ -32,6 +32,7 @@ export type DpadEvent =
 /**
  * Turns air-gesture codes plus IMU motion into D-Pad events.
  * Pass `now` in seconds (performance.now() / 1000).
+ * The default `releaseAfter` is for filtered codes. Use 4 with `{ raw: true }`.
  */
 export class DpadStateMachine {
     readonly rotateLockDeg: number;
@@ -53,7 +54,7 @@ export class DpadStateMachine {
     constructor(
         rotateLockDeg = 25,
         lockWindowS = 1,
-        releaseAfter = 4,
+        releaseAfter = 1,
         showAfter = 2,
         debounceS = 0.04,
     ) {

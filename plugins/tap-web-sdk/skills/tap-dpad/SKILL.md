@@ -18,7 +18,7 @@ This is the same interaction as the D-Pad page in the TAP_EV sandbox (https://ta
 | Hold a pinch | 110-113 | `["hold", i]`, mode `pending` |
 | ...and twist 25° or more within 1 s | IMU roll | `["mode", "rotate"]`, then `["rotate", degrees]` |
 | ...and do not twist | - | after 1 s `["mode", "drag"]`, then `["drag", dx, dy]` |
-| Relax the hand | 4 x 100 (NONE) | `["release", i]`: snap back or drop the item |
+| Relax the hand | filtered 100 (NONE) | `["release", i]`: snap back or drop the item |
 | Hold a fist | 114 | `["hide"]`; then 2 x NONE gives `["show"]` |
 
 The default air-gesture callback already filters repeats. The template still ignores repeats of the same code within 40 ms.
@@ -28,8 +28,8 @@ stateDiagram-v2
   idle --> pending: pinch hold
   pending --> rotate: roll travel >= 25 deg
   pending --> drag: 1 s without enough roll
-  rotate --> idle: 4 x NONE
-  drag --> idle: 4 x NONE
+  rotate --> idle: filtered NONE
+  drag --> idle: filtered NONE
   idle --> hidden: fist hold
   hidden --> idle: 2 x NONE
 ```
@@ -81,7 +81,7 @@ function onMotion(_identifier: string, motion: ImuMotionData): void {
 |----------|---------|--------|
 | `rotateLockDeg` | 25 | Roll travel needed to choose rotate. Raise it if drag is chosen too rarely. |
 | `lockWindowS` | 1 | Time to decide between rotate and drag. |
-| `releaseAfter` | 4 | `NONE` packets before release. |
+| `releaseAfter` | 1 | `NONE` packets before release. Filtered codes are already debounced (a hold ends only after 100 ms of idle). Use 4 with `{ raw: true }`. |
 | `showAfter` | 2 | `NONE` packets after a fist before showing again. |
 | `debounceS` | 0.04 | Ignore repeats of the same code in this window. |
 
