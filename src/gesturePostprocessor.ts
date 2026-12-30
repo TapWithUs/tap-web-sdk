@@ -33,7 +33,7 @@ const HOLDS = new Set(['AB_HOLD', 'AC_HOLD', 'AD_HOLD', 'AE_HOLD', 'FIST_HOLD'])
 const SWIPES = new Set(['LEFT', 'RIGHT', 'UP', 'DOWN']);
 const WINDOW_MS = 300;
 export const COOLDOWN_MS = 200;
-export const HOLD_RELEASE_MS = 150;
+export const HOLD_RELEASE_MS = 100;
 export const SWIPE_LOCKOUT_MS = 300;
 const NONE = 100;
 const HISTORY_LEN = 10;
@@ -75,7 +75,7 @@ function withinMs(now: number, then: number, windowMs: number): boolean {
 /**
  * Debounces a stream of `UnifiedAirGestures` class indexes.
  * Default settings: hold debounce on, double aggregation off,
- * 150 ms hold-release debounce, 300 ms swipe lockout, 200 ms cooldown.
+ * 100 ms hold-release debounce, 300 ms swipe lockout, 200 ms cooldown.
  */
 export class GesturePostprocessor {
     readonly holdDebounce: boolean;

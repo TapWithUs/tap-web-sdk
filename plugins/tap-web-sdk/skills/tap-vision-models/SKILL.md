@@ -91,7 +91,7 @@ By default the SDK:
 
 - suppresses a new non-swipe, non-idle code until an idle code (100) arrives
 - latches the first hold code (110-114) and ignores other non-idle codes while the hold stays latched
-- releases a latched hold only after idle frames have lasted at least 150 ms (`HOLD_RELEASE_MS`), measured by time. A non-idle frame in that window cancels the release. The filter keeps emitting the held code while it waits
+- releases a latched hold only after idle frames have lasted at least 100 ms (`HOLD_RELEASE_MS`), measured by time. A non-idle frame in that window cancels the release. The filter keeps emitting the held code while it waits
 - emits at most one swipe of any direction in 300 ms (`SWIPE_LOCKOUT_MS`), measured from the previously emitted swipe. This replaces idle-gating for swipes
 - forces idle for 200 ms after a non-hold gesture or a confirmed hold release
 

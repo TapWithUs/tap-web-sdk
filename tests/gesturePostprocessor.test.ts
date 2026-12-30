@@ -15,7 +15,7 @@ function processorAt(clock: { t: number }, aggregatedDoubles = false): GesturePo
 
 describe('GesturePostprocessor', () => {
     it('uses named time constants', () => {
-        expect(HOLD_RELEASE_MS).toBe(150);
+        expect(HOLD_RELEASE_MS).toBe(100);
         expect(SWIPE_LOCKOUT_MS).toBe(300);
         const post = processorAt({ t: 1 });
         expect(post.holdReleaseMs).toBe(HOLD_RELEASE_MS);
@@ -61,19 +61,19 @@ describe('GesturePostprocessor', () => {
         expect(post.processCode(101)).toBe(110);
     });
 
-    it('releases a hold after 150 ms of idle, then starts the cooldown', () => {
+    it('releases a hold after 100 ms of idle, then starts the cooldown', () => {
         const clock = { t: 1 };
         const post = processorAt(clock);
         expect(post.processCode(110)).toBe(110);
         clock.t = 1.02;
         expect(post.processCode(100)).toBe(110);
-        clock.t = 1.16;
+        clock.t = 1.10;
         expect(post.processCode(100)).toBe(110);
-        clock.t = 1.17;
+        clock.t = 1.12;
         expect(post.processCode(100)).toBe(100);
-        clock.t = 1.27;
+        clock.t = 1.22;
         expect(post.processCode(105)).toBe(100);
-        clock.t = 1.38;
+        clock.t = 1.33;
         expect(post.processCode(100)).toBe(100);
         expect(post.processCode(111)).toBe(111);
     });
