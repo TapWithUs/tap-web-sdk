@@ -1,5 +1,5 @@
 // Gesture stream post-processor for framed-firmware air-gesture codes.
-// Filters repeats, latches holds, and applies a cooldown after each gesture.
+// Filters repeats, latches holds, and applies time-based release and lockout.
 
 const LBL_IDX: Record<string, number> = {
     NONE: 100,
@@ -30,14 +30,20 @@ for (const [name, index] of Object.entries(LBL_IDX)) {
 
 const PINCHES = new Set(['AB', 'AC', 'AD', 'AE', 'FIST']);
 const HOLDS = new Set(['AB_HOLD', 'AC_HOLD', 'AD_HOLD', 'AE_HOLD', 'FIST_HOLD']);
+const SWIPES = new Set(['LEFT', 'RIGHT', 'UP', 'DOWN']);
 const WINDOW_MS = 300;
-const COOLDOWN_MS = 200;
+export const COOLDOWN_MS = 200;
+export const HOLD_RELEASE_MS = 150;
+export const SWIPE_LOCKOUT_MS = 300;
 const NONE = 100;
 const HISTORY_LEN = 10;
 
 export interface GesturePostprocessorOptions {
     holdDebounce?: boolean;
     aggregatedDoubles?: boolean;
+    holdReleaseMs?: number;
+    swipeLockoutMs?: number;
+    cooldownMs?: number;
     /** Clock in seconds. Tests can inject a fake clock. */
     now?: () => number;
 }
@@ -54,13 +60,29 @@ function defaultNow(): number {
     return Date.now() / 1000;
 }
 
+function elapsedMs(now: number, then: number): number {
+    return (now - then) * 1000;
+}
+
+function reachedMs(now: number, then: number, thresholdMs: number): boolean {
+    return elapsedMs(now, then) + 1e-6 >= thresholdMs;
+}
+
+function withinMs(now: number, then: number, windowMs: number): boolean {
+    return elapsedMs(now, then) + 1e-6 < windowMs;
+}
+
 /**
  * Debounces a stream of `UnifiedAirGestures` class indexes.
- * Default settings match the automatic filter: hold debounce on, double aggregation off.
+ * Default settings: hold debounce on, double aggregation off,
+ * 150 ms hold-release debounce, 300 ms swipe lockout, 200 ms cooldown.
  */
 export class GesturePostprocessor {
     readonly holdDebounce: boolean;
     readonly aggregatedDoubles: boolean;
+    readonly holdReleaseMs: number;
+    readonly swipeLockoutMs: number;
+    readonly cooldownMs: number;
     private readonly now: () => number;
     private history: number[];
     private pending: string | null = null;
@@ -68,12 +90,17 @@ export class GesturePostprocessor {
     private pendingReleased = false;
     private holdActive = false;
     private holdLabel: number | null = null;
+    private holdIdleSince: number | null = null;
     private lastFiredAt = Number.NEGATIVE_INFINITY;
+    private lastSwipeEmittedAt = Number.NEGATIVE_INFINITY;
     private previousOutputIndex = NONE;
 
     constructor(options?: GesturePostprocessorOptions) {
         this.holdDebounce = options?.holdDebounce ?? true;
         this.aggregatedDoubles = options?.aggregatedDoubles ?? false;
+        this.holdReleaseMs = options?.holdReleaseMs ?? HOLD_RELEASE_MS;
+        this.swipeLockoutMs = options?.swipeLockoutMs ?? SWIPE_LOCKOUT_MS;
+        this.cooldownMs = options?.cooldownMs ?? COOLDOWN_MS;
         this.now = options?.now ?? defaultNow;
         this.history = Array.from({ length: HISTORY_LEN }, () => NONE);
     }
@@ -85,7 +112,9 @@ export class GesturePostprocessor {
         this.pendingReleased = false;
         this.holdActive = false;
         this.holdLabel = null;
+        this.holdIdleSince = null;
         this.lastFiredAt = Number.NEGATIVE_INFINITY;
+        this.lastSwipeEmittedAt = Number.NEGATIVE_INFINITY;
         this.previousOutputIndex = NONE;
     }
 
@@ -112,15 +141,29 @@ export class GesturePostprocessor {
         if (HOLDS.has(name) && (!this.holdActive || classIndex === this.holdLabel)) {
             this.holdActive = true;
             this.holdLabel = classIndex;
+            this.holdIdleSince = null;
             out = classIndex;
         } else if (this.holdActive) {
-            if (classIndex === NONE) {
-                this.holdActive = false;
-                this.lastFiredAt = now;
-                out = NONE;
+            if (this.isIdle(classIndex, name)) {
+                if (this.holdIdleSince === null) {
+                    this.holdIdleSince = now;
+                }
+                if (reachedMs(now, this.holdIdleSince, this.holdReleaseMs)) {
+                    this.holdActive = false;
+                    this.holdLabel = null;
+                    this.holdIdleSince = null;
+                    this.lastFiredAt = now;
+                    out = NONE;
+                } else {
+                    out = this.holdLabel ?? NONE;
+                }
             } else {
+                this.holdIdleSince = null;
                 out = this.holdLabel ?? NONE;
             }
+        } else if (SWIPES.has(name)) {
+            // Swipe lockout replaces idle-gating for swipes.
+            out = classIndex;
         } else if (prev !== NONE && classIndex !== NONE) {
             out = NONE;
         } else {
@@ -129,7 +172,7 @@ export class GesturePostprocessor {
 
         let final = out;
 
-        if (this.aggregatedDoubles && this.pending !== null && (now - this.pendingAt) * 1000 >= WINDOW_MS) {
+        if (this.aggregatedDoubles && this.pending !== null && reachedMs(now, this.pendingAt, WINDOW_MS)) {
             final = LBL_IDX[this.pending] ?? NONE;
             this.pending = null;
             this.pendingReleased = false;
@@ -154,14 +197,25 @@ export class GesturePostprocessor {
             this.pendingReleased = true;
         }
 
-        if ((now - this.lastFiredAt) * 1000 < COOLDOWN_MS) {
+        if (withinMs(now, this.lastFiredAt, this.cooldownMs)) {
             return NONE;
         }
+
         const outName = IDX_LBL[final] ?? 'NONE';
+        if (SWIPES.has(outName) && withinMs(now, this.lastSwipeEmittedAt, this.swipeLockoutMs)) {
+            return NONE;
+        }
+        if (SWIPES.has(outName)) {
+            this.lastSwipeEmittedAt = now;
+        }
         if (!HOLDS.has(outName) && outName !== 'NONE') {
             this.lastFiredAt = now;
         }
         return final;
+    }
+
+    private isIdle(classIndex: number, name: string): boolean {
+        return classIndex === NONE || name === 'NONE';
     }
 
     private appendHistory(classIndex: number): void {

@@ -117,7 +117,8 @@ export class TapSDKWeb2 {
 
     /**
      * Air-gesture codes (`UnifiedAirGestures`). Use `data[0]` as the code.
-     * By default the SDK filters repeats, latches holds, and applies a cooldown.
+     * By default the SDK filters repeats, latches holds, debounces hold release,
+     * applies a swipe lockout, and applies a cooldown.
      * Pass `{ raw: true }` to receive the original device codes.
      */
     registerAirGestureEvents(cb: AirGestureEventCallback, options?: AirGestureEventOptions): void {

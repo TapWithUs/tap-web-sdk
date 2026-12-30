@@ -341,7 +341,7 @@ For roll / pitch / yaw, use `registerImuMotionDataEvents` on `TapSDKWeb2`.
 
 ### Air Gestures
 
-On `TapSDKWeb2` (TapXR developer firmware and TapBand), enable the air-gesture vision model, then read `UnifiedAirGestures` from `data[0]`. By default the SDK filters repeats, latches holds, and applies a 200 ms cooldown. Pass `{ raw: true }` to `registerAirGestureEvents` for the original codes. See [examples/gesture-postprocessing.html](./examples/gesture-postprocessing.html).
+On `TapSDKWeb2` (TapXR developer firmware and TapBand), enable the air-gesture vision model, then read `UnifiedAirGestures` from `data[0]`. By default the SDK filters repeats, latches holds, releases a hold only after 150 ms of idle, allows one swipe per 300 ms, and applies a 200 ms cooldown. Pass `{ raw: true }` to `registerAirGestureEvents` for the original codes. See [examples/gesture-postprocessing.html](./examples/gesture-postprocessing.html).
 
 ```typescript
 import {
