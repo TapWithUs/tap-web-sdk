@@ -8,7 +8,7 @@ Connect order, every time: call `connect()` from a button click, then register c
 
 Web Bluetooth SDK for Tap Strap, Tap Strap 2, and TapXR. TapBand uses the **same BLE API** and is coming soon ([waitlist](https://www.tapwithus.com/tapband-waitlist/)). It is not for sale yet. Never describe TapBand as unsupported, a missing target, or buyable.
 
-The SDK receives taps, **raw** air gestures (thumb swipes, pinches with hold, fist with hold), mouse / IMU motion, and raw sensor data, and sends haptics and mode commands. Python, Web, iOS, and Android all receive these raw detections. Only iOS and Android add a processed click / drag / drop layer. Never say swipes or pinches are iOS/Android-only.
+The SDK receives taps, air gestures (thumb swipes, pinches with hold, fist with hold), mouse / IMU motion, and raw sensor data, and sends haptics and mode commands. On `TapSDKWeb2`, `registerAirGestureEvents` filters air-gesture codes by default. Pass `{ raw: true }` to receive the original codes.
 
 TapXR developer firmware supports the full gesture set (same as TapBand). Do not invent a firmware version number. Do not say TapXR supports a subset of gestures. Do not call the two firmware classes "SDK v1" or "SDK v2".
 
@@ -52,7 +52,7 @@ document.querySelector('#connect')!.addEventListener('click', async () => {
 | Register | `TapSDKWeb` | `TapSDKWeb2` |
 |----------|-------------|--------------|
 | `registerTapEvents` | `(id, tapcode: number)` | `(id, [tapcode])` |
-| `registerAirGestureEvents` | `(id, gesture: number)` -> `AirGestures` | `(id, [code])` -> `UnifiedAirGestures` |
+| `registerAirGestureEvents` | `(id, gesture: number)` -> `AirGestures` | `(id, [code])` -> `UnifiedAirGestures` (filtered by default; `{ raw: true }` for original codes) |
 | `registerMouseEvents` | `(id, vx, vy, proximity)` | n/a |
 | `registerImuMotionDataEvents` | n/a | `(id, [dx, dy, isMouse, [roll, pitch, yaw]])` |
 | `registerRawDataEvents` | `(id, [{type, ts, payload}])` | same (alias of `registerRawImuDataEvents`) |
@@ -74,7 +74,7 @@ Tapcode bits: thumb = 1, index = 2, middle = 4, ring = 8, pinky = 16.
 - `TapSDKWeb` boots in **Text mode**: the Tap types into the focused field and the SDK gets **no** taps. Call `setInputMode(new InputModeController())` after you register callbacks.
 - `TapSDKWeb2` sends nothing until features are on: `MODEL_DETECTION` + a vision model for taps / gestures, `IMU_MOTION_DATA` for motion, `RAW_IMU_DATA` for raw.
 - `TapSDKWeb2` runs one vision model at a time: `TAPPING` (with `TRIGGER`) or `AIR_GESTURE` (with `STREAM`).
-- Raw air gestures: `registerAirGestureEvents`. On `TapSDKWeb2`, `data[0]` is a `UnifiedAirGestures` code (swipes 101-104, pinches 105-108, holds 110-114, fist 109). Enable `AIR_GESTURE` + `STREAM`. On `TapSDKWeb`, the callback is a single `AirGestures` number in Controller mode.
+- Air gestures: `registerAirGestureEvents`. On `TapSDKWeb2`, `data[0]` is a `UnifiedAirGestures` code (swipes 101-104, pinches 105-108, holds 110-114, fist 109). The SDK filters repeats, latches holds, and applies a 200 ms cooldown by default. Pass `{ raw: true }` for the original codes. Enable `AIR_GESTURE` + `STREAM`. On `TapSDKWeb`, the callback is a single `AirGestures` number in Controller mode.
 - `connect()` already starts notifications. Register callbacks immediately after it returns, before you enable input.
 - Callbacks run on the Bluetooth notification path. Keep them short. Do not block. Start async work with `void sdk.sendVibrationSequence(...)`.
 - Haptics: `await sdk.sendVibrationSequence([onMs, offMs, ...])`, 10-2550 ms per value, max 18 values.
@@ -88,11 +88,12 @@ Tapcode bits: thumb = 1, index = 2, middle = 4, ring = 8, pinky = 16.
 |-------|---------|
 | `tap-getting-started` | install, connect, quickstart page, troubleshooting |
 | `tap-tapping` | tapcodes, finger combos, double taps, shortcuts, haptics |
-| `tap-vision-models` | vision model switching, raw `UnifiedAirGestures` (swipe, pinch, hold, fist) |
+| `tap-vision-models` | vision model switching, `UnifiedAirGestures` (swipe, pinch, hold, fist) |
 | `tap-imu-motion` | pointer, tilt, roll / pitch / yaw, mouse events |
 | `tap-raw-sensors` | raw accelerometer / gyro, sensitivity, CSV logging |
 | `tap-knob` | app recipe: pinch-hold + twist to change a value |
 | `tap-dpad` | app recipe: swipes, pinch select, hold to rotate or drag |
+| `tap-standby` | standby and wake on framed firmware |
 | `tap-build-an-app` | complete apps: one page, on-screen output, Web Audio |
 
 Skill files live in `plugins/tap-web-sdk/skills/<name>/SKILL.md` in the SDK repository.
@@ -249,9 +250,8 @@ const RAW_SENSORS_CHARACTERISTIC = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
 - Sensitivity values must match Python SDK scale factors
 
 ### Air Gestures
-- This SDK delivers **raw** detections, same as Python / iOS / Android. iOS and Android add a processed click / drag / drop layer; this SDK does not.
 - `TapSDKWeb`: `registerAirGestureEvents` → `AirGestures`.
-- `TapSDKWeb2`: `registerAirGestureEvents` → `[UnifiedAirGestures]` after `MODEL_DETECTION` + `AIR_GESTURE` + `STREAM`.
+- `TapSDKWeb2`: `registerAirGestureEvents` → `[UnifiedAirGestures]` after `MODEL_DETECTION` + `AIR_GESTURE` + `STREAM`. Codes are filtered by default. Pass `{ raw: true }` for the original codes. The filter resets on disconnect, standby, and model switch.
 - TapXR developer firmware and TapBand share the same BLE API and the full gesture set (taps, thumb swipes, pinches with hold, fist with hold). TapBand is coming soon (waitlist).
 - Do not invent a firmware version number.
 

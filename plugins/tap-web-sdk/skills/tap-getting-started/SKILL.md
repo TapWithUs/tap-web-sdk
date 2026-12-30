@@ -59,7 +59,7 @@ Open [scripts/quickstart.html](scripts/quickstart.html) from this repository wit
 | Callback | `TapSDKWeb` | `TapSDKWeb2` |
 |----------|-------------|--------------|
 | `registerTapEvents` | `cb(identifier, tapcode: number)` | `cb(identifier, [tapcode])` |
-| `registerAirGestureEvents` | `cb(identifier, gesture: number)` (`AirGestures`) | `cb(identifier, [code])` (`UnifiedAirGestures`) |
+| `registerAirGestureEvents` | `cb(identifier, gesture: number)` (`AirGestures`) | `cb(identifier, [code])` (`UnifiedAirGestures`; filtered by default, `{ raw: true }` for original codes) |
 | `registerConnectionEvents` | `cb(sdk)` | `cb(serial: string)` |
 | `registerDisconnectionEvents` | `cb(identifier)` | `cb(identifier)` |
 | mouse / motion | `registerMouseEvents`: `cb(id, vx, vy, proximity)` | `registerImuMotionDataEvents`: `cb(id, [dx, dy, isMouse, [roll, pitch, yaw]])` |
@@ -77,8 +77,8 @@ Check the class with `isTapSDKWeb2(sdk)`.
 ## 5. Callback rules
 
 - Callbacks run on the Bluetooth notification path. Keep them short. Do not block in them.
-- To run async work from a callback, use `void sdk.sendVibrationSequence([80])`, or put the event on a queue and handle it in `requestAnimationFrame` (see `tap-build-an-app`).
-- `sendVibrationSequence([onMs, offMs, onMs, ...])` gives haptic feedback (10-2550 ms per value, up to 18 values).
+- To run async work from a callback, use `void sdk.sendVibrationSequence([100])` only after the human approves the haptics plan, or put the event on a queue and handle it in `requestAnimationFrame` (see `tap-build-an-app`).
+- `sendVibrationSequence([onMs, offMs, onMs, ...])` gives haptic feedback (10-2550 ms per value, up to 18 values). Read the Haptics section in `tap-build-an-app`, and get the human's approval for the haptics plan before wiring it in. Propose a single 100 ms vibration when the app is first ready. Show reconnects on screen without vibrating.
 - `await sdk.getDeviceInfo()` reads the name, firmware, and battery.
 
 ## Troubleshooting
@@ -99,4 +99,5 @@ Check the class with `isTapSDKWeb2(sdk)`.
 ## More
 
 - Demo: https://tapwithus.github.io/tap-web-sdk/
-- Next skills: `tap-tapping`, `tap-vision-models`, `tap-imu-motion`, `tap-raw-sensors`, `tap-knob`, `tap-dpad`, `tap-build-an-app`
+- Next skills: `tap-tapping`, `tap-vision-models`, `tap-imu-motion`, `tap-raw-sensors`, `tap-knob`, `tap-dpad`, `tap-standby`, `tap-build-an-app`
+- Standby on framed firmware: `tap-standby`.

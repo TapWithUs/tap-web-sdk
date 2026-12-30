@@ -26,6 +26,8 @@ await sdk.setFeature(DeviceFeatures.IMU_MOTION_DATA, true);
 - `roll`, `pitch`, `yaw`: signed ints, orientation in degrees.
 - Turn off with `setFeature(DeviceFeatures.IMU_MOTION_DATA, false)` to save battery and bandwidth.
 - Motion works together with `MODEL_DETECTION` (air gestures). The `tap-knob` and `tap-dpad` skills combine them.
+- Do not vibrate during continuous motion. If the app later adds haptics, read the Haptics section in `tap-build-an-app` and get the human's approval first.
+- Standby on framed firmware: `tap-standby`. Ignore vision events until the device is active.
 
 ## `TapSDKWeb`: mouse events
 

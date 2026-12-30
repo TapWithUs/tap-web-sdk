@@ -1,4 +1,4 @@
-/** D-Pad: swipe, pinch, or hold a pinch to rotate or drag (TapSDKWeb2 raw gestures). */
+/** D-Pad: swipe, pinch, or hold a pinch to rotate or drag (TapSDKWeb2). */
 
 const NONE = 100;
 const LEFT = 101;
