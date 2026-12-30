@@ -8,11 +8,11 @@
 <body>
     <p>Serve this repository after <code>npm run build</code>. Use Chrome or Edge. Click Connect.</p>
     <p>
-        By default, <code>registerAirGestureEvents</code> delivers filtered codes.
-        Check Raw codes to opt out.
+        By default, <code>registerAirGestureEvents</code> delivers the original codes.
+        Check Filtered codes to opt in to the post-processor.
     </p>
     <button id="connect" type="button">Connect</button>
-    <label><input id="raw" type="checkbox"> Raw codes</label>
+    <label><input id="filtered" type="checkbox"> Filtered codes</label>
     <pre id="log"></pre>
     <script type="module">
         import {
@@ -35,7 +35,7 @@
         }
 
         document.querySelector('#connect').addEventListener('click', async () => {
-            const raw = document.querySelector('#raw').checked;
+            const filtered = document.querySelector('#filtered').checked;
             try {
                 const sdk = await connect();
                 if (!isTapSDKWeb2(sdk)) {
@@ -45,10 +45,10 @@
 
                 sdk.registerAirGestureEvents((_id, data) => {
                     const code = data[0];
-                    log(`${raw ? 'raw' : 'filtered'} ${code} ${nameFor(code)}`);
-                }, { raw });
+                    log(`${filtered ? 'filtered' : 'raw'} ${code} ${nameFor(code)}`);
+                }, { filtered });
                 sdk.registerDisconnectionEvents(() => log('disconnected'));
-                log(`connected TapSDKWeb2 (${raw ? 'raw' : 'filtered'} codes)`);
+                log(`connected TapSDKWeb2 (${filtered ? 'filtered' : 'raw'} codes)`);
 
                 await sdk.setFeature(DeviceFeatures.MODEL_DETECTION, true);
                 await sdk.setVisionSensorModel(ModelTypes.AIR_GESTURE);

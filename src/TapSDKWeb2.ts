@@ -41,7 +41,12 @@ const DEFAULT_GET_TIMEOUT_MS = 2000;
 export type TapEventCallback = (identifier: string, tapcode: number[]) => void;
 export type AirGestureEventCallback = (identifier: string, gestureData: number[]) => void;
 export interface AirGestureEventOptions {
-    /** When true, deliver the original device codes and skip automatic filtering. */
+    /**
+     * When true, run the gesture post-processor (cooldown, hold release, swipe lockout).
+     * Default is false: deliver the original device codes.
+     */
+    filtered?: boolean;
+    /** When true, deliver the original device codes. This is the default. */
     raw?: boolean;
 }
 export type RawImuDataEventCallback = (identifier: string, packets: RawDataMessage[]) => void;
@@ -67,7 +72,7 @@ export class TapSDKWeb2 {
 
     private tapEventCb: TapEventCallback | null = null;
     private airGestureEventCb: AirGestureEventCallback | null = null;
-    private airGestureRaw = false;
+    private airGestureFiltered = false;
     private readonly gesturePostprocessor = new GesturePostprocessor();
     private lastStandbyState = false;
     private rawDataEventCb: RawImuDataEventCallback | null = null;
@@ -118,13 +123,13 @@ export class TapSDKWeb2 {
 
     /**
      * Air-gesture codes (`UnifiedAirGestures`). Use `data[0]` as the code.
-     * By default the SDK filters repeats, latches holds, debounces hold release,
-     * applies a swipe lockout, and applies a cooldown.
-     * Pass `{ raw: true }` to receive the original device codes.
+     * By default this delivers the original device codes.
+     * Pass `{ filtered: true }` to apply the post-processor.
+     * `{ raw: true }` also delivers the original codes.
      */
     registerAirGestureEvents(cb: AirGestureEventCallback, options?: AirGestureEventOptions): void {
         this.airGestureEventCb = cb;
-        this.airGestureRaw = options?.raw === true;
+        this.airGestureFiltered = options?.filtered === true && options?.raw !== true;
         this.gesturePostprocessor.reset();
     }
 
@@ -456,7 +461,7 @@ export class TapSDKWeb2 {
     }
 
     private filterAirGesture(data: number[]): number[] {
-        if (this.airGestureRaw || data.length === 0) {
+        if (!this.airGestureFiltered || data.length === 0) {
             return data;
         }
         const processed = data.slice();

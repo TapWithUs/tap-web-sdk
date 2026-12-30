@@ -5,20 +5,20 @@ description: Build a virtual knob with TapSDKWeb2 - hold a pinch and twist the w
 
 # Knob (pinch-hold + twist)
 
-**`TapSDKWeb2` only** (framed firmware: TapXR developer firmware and TapBand). It needs air-gesture holds and IMU roll. This is an **app recipe** on those events. By default, `registerAirGestureEvents` delivers filtered codes, including latched holds.
+**`TapSDKWeb2` only** (framed firmware: TapXR developer firmware and TapBand). It needs air-gesture holds and IMU roll. This is an **app recipe** on those events. By default, `registerAirGestureEvents` delivers the original codes. Ask the human whether they want gesture filtering. Enable `{ filtered: true }` only if they say yes.
 
 ## How it works
 
 1. The user holds a pinch: `AB_HOLD`..`AE_HOLD` (codes 110-113). That **grabs** a knob. Each pinch is a separate knob, so one hand controls 4 values.
 2. While the pinch is held, the wrist **roll** from IMU motion turns the knob. The roll at grab time is the reference. Every `stepDeg` of roll away from it is one step (+ or -).
 3. Clockwise rotation is a negative change in the roll angle. Counterclockwise rotation is a positive change in the roll angle. This applies to both left and right hands. By default, clockwise increases the value and counterclockwise decreases it, as with volume or brightness. To reverse this, set the knob so that clockwise decreases the value and counterclockwise increases it.
-4. The user relaxes the hand. The SDK filter ends the hold only after 100 ms of idle (`NONE`, 100), so one noisy packet does not drop the grab. The knob is **released** on the first filtered `NONE` (`releaseAfter = 1`).
+4. The user relaxes the hand. After `releaseAfter` consecutive `NONE` (100) packets, the knob is **released**. Waiting for several packets stops one noisy packet from dropping the grab. If the human enables filtering, a hold ends only after 100 ms of idle, so `releaseAfter = 1` is enough.
 
 ```mermaid
 stateDiagram-v2
   idle --> grabbed: pinch hold 110-113
   grabbed --> grabbed: roll delta >= stepDeg gives +/- steps
-  grabbed --> idle: filtered NONE (100)
+  grabbed --> idle: 4 x NONE (100)
 ```
 
 ## Use the template
@@ -65,14 +65,14 @@ function onMotion(_identifier: string, motion: ImuMotionData): void {
 }
 ```
 
-Pass filtered gesture codes from `registerAirGestureEvents` (the default). Use `{ raw: true }` only if the app must see the original codes.
+Pass the default raw codes from `registerAirGestureEvents`. If the human enables filtering, register with `{ filtered: true }` and set `releaseAfter` to 1.
 
 ## Tuning
 
 | Setting | Default | Effect |
 |---------|---------|--------|
 | `stepDeg` | 2 | Degrees of roll per step. Larger = slower, more precise. 1-2 for fine values, 5-10 for menu items. |
-| `releaseAfter` | 1 | `NONE` packets before release. Filtered codes are already debounced. Use 4 with `{ raw: true }`. |
+| `releaseAfter` | 4 | `NONE` packets before release. Raise it if the knob drops while still pinching. Use 1 with `{ filtered: true }`. |
 | `clockwiseIncreases` | `true` | Clockwise increases the value. Set `false` to reverse the direction. |
 
 - Clamp values (`Math.max(0, Math.min(100, v))`).

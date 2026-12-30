@@ -1548,8 +1548,8 @@
                 logModelOutput(`TAP ${data[0]}`);
                 log(`Tap: ${data[0]}`, 'tap');
             });
-            // Raw codes, so the log can show every model output. The page then runs the filter
-            // the SDK applies by default. Most apps only need registerAirGestureEvents(callback).
+            // Raw codes, so the log can show every model output. The page then runs the optional
+            // filter. Most apps only need registerAirGestureEvents(callback).
             current.registerAirGestureEvents(onFramedGesture, { raw: true });
             current.registerImuMotionDataEvents((_id, [vx, vy, prox, euler]) => {
                 turnKnob(euler[0]);

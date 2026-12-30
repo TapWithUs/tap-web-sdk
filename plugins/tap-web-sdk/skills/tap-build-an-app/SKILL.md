@@ -42,7 +42,7 @@ document.querySelector('#connect')!.addEventListener('click', async () => {
     const sdk = await connect();
     if (isTapSDKWeb2(sdk)) {
         sdk.registerTapEvents((_id, tapcode) => handle('tap', tapcode[0]));
-        sdk.registerAirGestureEvents((_id, gesture) => handle('air', gesture[0])); // filtered codes; `{ raw: true }` for original codes
+        sdk.registerAirGestureEvents((_id, gesture) => handle('air', gesture[0])); // original codes; `{ filtered: true }` only if the human asks for filtering
         await sdk.setFeature(DeviceFeatures.MODEL_DETECTION, true);
         await sdk.setVisionSensorModel(ModelTypes.TAPPING);
         await sdk.setVisionSensorOpMode(VisionSensorOpModes.TRIGGER);
@@ -56,7 +56,7 @@ document.querySelector('#connect')!.addEventListener('click', async () => {
 
 If a callback must not draw, push the event onto an array and read that array from `requestAnimationFrame`.
 
-On `TapSDKWeb2`, `registerAirGestureEvents` filters air-gesture codes by default. See `tap-vision-models` and the SDK example `examples/gesture-postprocessing.html`. Pass `{ raw: true }` only when the app needs the original codes.
+On `TapSDKWeb2`, `registerAirGestureEvents` delivers the original air-gesture codes by default. Ask the human whether they want gesture filtering enabled. Explain briefly: fewer duplicate swipes, steadier holds, and a release about 100 ms later. Enable it only if they say yes, with `{ filtered: true }`. See `tap-vision-models` and the SDK example `examples/gesture-postprocessing.html`.
 
 For standby on `TapSDKWeb2`, load `tap-standby`. By default the device handles double pinch. Listen for `registerStandbyStateEvents`.
 

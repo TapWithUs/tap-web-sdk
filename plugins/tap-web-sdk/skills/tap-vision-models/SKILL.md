@@ -62,7 +62,7 @@ await sdk.setFeature(DeviceFeatures.STANDBY_GESTURE_DETECTION, false);
 
 Letters: A = thumb, B = index, C = middle, D = ring, E = pinky. "AB" = thumb touches index (pinch).
 
-Verified: `tapIncMsg` parses `MODEL_DETECTION` + `AIR_GESTURE` into `{ type: 'air_gesture', data: [code] }`. `TapSDKWeb2` filters that code by default, then calls `registerAirGestureEvents` with `[code]`.
+Verified: `tapIncMsg` parses `MODEL_DETECTION` + `AIR_GESTURE` into `{ type: 'air_gesture', data: [code] }`. `TapSDKWeb2` calls `registerAirGestureEvents` with that array. By default the codes are the original device codes.
 
 | Code | Name | Meaning |
 |------|------|---------|
@@ -83,11 +83,13 @@ sdk.registerAirGestureEvents((_identifier, data) => {
     }
 });
 
-// Original device codes:
-// sdk.registerAirGestureEvents((_identifier, data) => handleRaw(data[0]), { raw: true });
+// Opt in to filtering, only after the human says yes:
+// sdk.registerAirGestureEvents((_identifier, data) => handleFiltered(data[0]), { filtered: true });
 ```
 
-By default the SDK:
+Ask the human whether they want gesture filtering enabled. Explain briefly: filtering gives fewer duplicate swipes, steadier holds, and a release about 100 ms later. Enable it only if they say yes. Pass `{ filtered: true }` to `registerAirGestureEvents`. The default callback delivers the original codes. `{ raw: true }` also delivers the original codes.
+
+When filtering is on, the SDK:
 
 - suppresses a new non-swipe, non-idle code until an idle code (100) arrives
 - latches the first hold code (110-114) and ignores other non-idle codes while the hold stays latched
@@ -96,6 +98,8 @@ By default the SDK:
 - forces idle for 200 ms after a non-hold gesture or a confirmed hold release
 
 The filter still delivers idle codes, so hold recipes can wait for `NONE`. See `examples/gesture-postprocessing.html` in this repository.
+
+The device sends gesture packets continuously in `STREAM` mode, so the same raw code repeats. To act once per gesture, act when the code **changes**, or ignore repeats within about 40 ms. Holds repeat until the hand relaxes and `NONE` (100) arrives. Wait for a few `NONE` packets in a row before you treat a hold as released (see `tap-dpad`).
 
 `tap-knob` and `tap-dpad` are **app recipes** that build click / drag / drop in the page from these codes.
 

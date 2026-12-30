@@ -5,7 +5,7 @@ description: Build a D-Pad style controller with TapSDKWeb2 - swipes for directi
 
 # D-Pad (swipe, pinch, hold to rotate or drag)
 
-**`TapSDKWeb2` only** (framed firmware: TapXR developer firmware and TapBand). It needs air gestures and IMU motion. This is an **app recipe** that builds click / drag / drop in the page from those codes. By default, `registerAirGestureEvents` delivers filtered codes.
+**`TapSDKWeb2` only** (framed firmware: TapXR developer firmware and TapBand). It needs air gestures and IMU motion. This is an **app recipe** that builds click / drag / drop in the page from those codes. By default, `registerAirGestureEvents` delivers the original codes. Ask the human whether they want gesture filtering. Enable `{ filtered: true }` only if they say yes.
 
 This is the same interaction as the D-Pad page in the TAP_EV sandbox (https://tapwithus.github.io/TAP_EV/).
 
@@ -18,18 +18,18 @@ This is the same interaction as the D-Pad page in the TAP_EV sandbox (https://ta
 | Hold a pinch | 110-113 | `["hold", i]`, mode `pending` |
 | ...and twist 25° or more within 1 s | IMU roll | `["mode", "rotate"]`, then `["rotate", degrees]` |
 | ...and do not twist | - | after 1 s `["mode", "drag"]`, then `["drag", dx, dy]` |
-| Relax the hand | filtered 100 (NONE) | `["release", i]`: snap back or drop the item |
+| Relax the hand | 4 x 100 (NONE) | `["release", i]`: snap back or drop the item |
 | Hold a fist | 114 | `["hide"]`; then 2 x NONE gives `["show"]` |
 
-The default air-gesture callback already filters repeats. The template still ignores repeats of the same code within 40 ms.
+Repeats of the same raw code within 40 ms are ignored (gesture packets stream continuously). If the human enables filtering, the callback already reduces repeats.
 
 ```mermaid
 stateDiagram-v2
   idle --> pending: pinch hold
   pending --> rotate: roll travel >= 25 deg
   pending --> drag: 1 s without enough roll
-  rotate --> idle: filtered NONE
-  drag --> idle: filtered NONE
+  rotate --> idle: 4 x NONE
+  drag --> idle: 4 x NONE
   idle --> hidden: fist hold
   hidden --> idle: 2 x NONE
 ```
@@ -81,7 +81,7 @@ function onMotion(_identifier: string, motion: ImuMotionData): void {
 |----------|---------|--------|
 | `rotateLockDeg` | 25 | Roll travel needed to choose rotate. Raise it if drag is chosen too rarely. |
 | `lockWindowS` | 1 | Time to decide between rotate and drag. |
-| `releaseAfter` | 1 | `NONE` packets before release. Filtered codes are already debounced (a hold ends only after 100 ms of idle). Use 4 with `{ raw: true }`. |
+| `releaseAfter` | 4 | `NONE` packets before release. Use 1 with `{ filtered: true }`. |
 | `showAfter` | 2 | `NONE` packets after a fist before showing again. |
 | `debounceS` | 0.04 | Ignore repeats of the same code in this window. |
 

@@ -2,7 +2,7 @@
 
 A TypeScript/JavaScript SDK for Tap devices in the browser, using Web Bluetooth. It works with [Tap Strap](https://www.tapwithus.com/) and [TapXR](https://www.tapwithus.com/). [TapBand](https://www.tapwithus.com/tapband-waitlist/) uses the same BLE API and is coming soon (waitlist). It is not for sale yet.
 
-TapXR developer firmware supports the full gesture set: taps, thumb swipes up / down / left / right, thumb-to-finger pinches with hold, and fist with hold. On `TapSDKWeb2`, `registerAirGestureEvents` filters those codes by default. Pass `{ raw: true }` to receive the original codes.
+TapXR developer firmware supports the full gesture set: taps, thumb swipes up / down / left / right, thumb-to-finger pinches with hold, and fist with hold. On `TapSDKWeb2`, `registerAirGestureEvents` delivers those codes unchanged by default. Pass `{ filtered: true }` to enable the optional post-processor.
 
 #### Try the [demo app](https://tapwithus.github.io/tap-web-sdk)
 
@@ -258,7 +258,7 @@ Framed firmware (TapXR developer firmware and TapBand). Feature switches, vision
 | Method | Callback / notes |
 |--------|------------------|
 | `registerTapEvents(cb)` | `(identifier: string, tapcode: number[]) => void` — use `tapcode[0]` |
-| `registerAirGestureEvents(cb, options?)` | `(identifier: string, data: number[]) => void` — `data[0]` is a `UnifiedAirGestures` code. Filtered by default. Pass `{ raw: true }` for the original codes. |
+| `registerAirGestureEvents(cb, options?)` | `(identifier: string, data: number[]) => void` — `data[0]` is a `UnifiedAirGestures` code. Original codes by default. Pass `{ filtered: true }` to filter. `{ raw: true }` also delivers the original codes. |
 | `registerImuMotionDataEvents(cb)` | `(identifier: string, [dx, dy, isMouse, [roll, pitch, yaw]]) => void` |
 | `registerRawImuDataEvents(cb)` | `(identifier: string, packets: RawDataMessage[]) => void` (`registerRawDataEvents` is an alias) |
 | `registerStandbyStateEvents(cb)` | `(identifier: string, isStandby: boolean) => void` |
@@ -341,7 +341,7 @@ For roll / pitch / yaw, use `registerImuMotionDataEvents` on `TapSDKWeb2`.
 
 ### Air Gestures
 
-On `TapSDKWeb2` (TapXR developer firmware and TapBand), enable the air-gesture vision model, then read `UnifiedAirGestures` from `data[0]`. By default the SDK filters repeats, latches holds, releases a hold only after 100 ms of idle, allows one swipe per 300 ms, and applies a 200 ms cooldown. Pass `{ raw: true }` to `registerAirGestureEvents` for the original codes. See [examples/gesture-postprocessing.html](./examples/gesture-postprocessing.html).
+On `TapSDKWeb2` (TapXR developer firmware and TapBand), enable the air-gesture vision model, then read `UnifiedAirGestures` from `data[0]`. By default the callback delivers the original codes. Pass `{ filtered: true }` to `registerAirGestureEvents` to filter repeats, latch holds, release a hold only after 100 ms of idle, allow one swipe per 300 ms, and apply a 200 ms cooldown. `{ raw: true }` also delivers the original codes. See [examples/gesture-postprocessing.html](./examples/gesture-postprocessing.html).
 
 ```typescript
 import {
@@ -401,7 +401,7 @@ tap.registerAirGestureEvents((_identifier, gesture) => {
 });
 ```
 
-The default callback already filters repeats. App recipes such as knob and D-Pad (see the skills) build click / drag / drop **in your page** from these codes.
+The device can repeat the same code in stream mode. Act when the code **changes**, or ignore repeats within about 40 ms. Optional filtering (`{ filtered: true }`) reduces those repeats. App recipes such as knob and D-Pad (see the skills) build click / drag / drop **in your page** from these codes.
 
 ### Haptic Feedback
 

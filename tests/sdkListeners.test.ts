@@ -63,7 +63,7 @@ describe('TapSDKWeb2 gesture filter and standby reports', () => {
     function filteredSdk(): { codes: number[]; gesture: (code: number) => void; standby: (on: boolean) => void } {
         const sdk = new TapSDKWeb2({});
         const codes: number[] = [];
-        sdk.registerAirGestureEvents((_id, data) => codes.push(data[0]));
+        sdk.registerAirGestureEvents((_id, data) => codes.push(data[0]), { filtered: true });
         const receive = (bytes: number[]): void => {
             const target = sdk as unknown as { onIncMsg(id: string, data: DataView): void };
             target.onIncMsg('tap', new DataView(new Uint8Array(bytes).buffer));
@@ -90,6 +90,29 @@ describe('TapSDKWeb2 gesture filter and standby reports', () => {
         gesture(100);
         gesture(110);
         expect(codes).toEqual([110, 110, 110]);
+    });
+
+    it('delivers original codes by default and with { raw: true }', () => {
+        const sdk = new TapSDKWeb2({});
+        const codes: number[] = [];
+        const receive = (code: number): void => {
+            const target = sdk as unknown as { onIncMsg(id: string, data: DataView): void };
+            target.onIncMsg(
+                'tap',
+                new DataView(new Uint8Array([IncCommandType.MODEL_DETECTION, IncSubCommandType1.AIR_GESTURE, 0, 0, code]).buffer),
+            );
+        };
+
+        sdk.registerAirGestureEvents((_id, data) => codes.push(data[0]));
+        receive(101);
+        receive(101);
+        expect(codes).toEqual([101, 101]);
+
+        codes.length = 0;
+        sdk.registerAirGestureEvents((_id, data) => codes.push(data[0]), { raw: true });
+        receive(101);
+        receive(101);
+        expect(codes).toEqual([101, 101]);
     });
 
     it('still resets when the standby state changes', () => {

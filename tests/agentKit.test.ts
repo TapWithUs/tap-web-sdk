@@ -166,14 +166,19 @@ describe('KnobTracker', () => {
         expect(knob.active).toBe(0);
         expect(knob.onRoll(179)).toBe(0);
         expect(knob.onRoll(-177)).toBe(-2);
-        expect(knob.onGesture(100)).toBe('release');
+        expect([100, 100, 100, 100].map((code) => knob.onGesture(code))).toEqual([
+            null,
+            null,
+            null,
+            'release',
+        ]);
         expect(knob.active).toBeNull();
     });
 
-    it('waits for releaseAfter idle codes when given raw codes', () => {
-        const knob = new KnobTracker(2, 4);
+    it('can release on the first idle code when filtering is on', () => {
+        const knob = new KnobTracker(2, 1);
         knob.onGesture(110);
-        expect([100, 100, 100, 100].map((code) => knob.onGesture(code))).toEqual([null, null, null, 'release']);
+        expect(knob.onGesture(100)).toBe('release');
     });
 
     it('can reverse direction so clockwise decreases the value', () => {
@@ -199,7 +204,8 @@ describe('DpadStateMachine', () => {
         dpad.onMotion(0, 0, 0, 0.3);
         expect(dpad.onMotion(0, 0, 30, 0.5)).toContainEqual(['mode', 'rotate']);
         expect(dpad.onMotion(5, 5, 40, 0.6)).toEqual([['rotate', 40]]);
-        expect(dpad.onGesture(100, 0.7)).toEqual([['release', 0]]);
+        const events = [0, 1, 2, 3].flatMap((t) => dpad.onGesture(100, 0.7 + t * 0.05));
+        expect(events).toEqual([['release', 0]]);
         expect(dpad.held).toBeNull();
     });
 

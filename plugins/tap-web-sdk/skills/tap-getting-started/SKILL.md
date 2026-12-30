@@ -59,7 +59,7 @@ Open [scripts/quickstart.html](scripts/quickstart.html) from this repository wit
 | Callback | `TapSDKWeb` | `TapSDKWeb2` |
 |----------|-------------|--------------|
 | `registerTapEvents` | `cb(identifier, tapcode: number)` | `cb(identifier, [tapcode])` |
-| `registerAirGestureEvents` | `cb(identifier, gesture: number)` (`AirGestures`) | `cb(identifier, [code])` (`UnifiedAirGestures`; filtered by default, `{ raw: true }` for original codes) |
+| `registerAirGestureEvents` | `cb(identifier, gesture: number)` (`AirGestures`) | `cb(identifier, [code])` (`UnifiedAirGestures`; original codes by default, `{ filtered: true }` to filter) |
 | `registerConnectionEvents` | `cb(sdk)` | `cb(serial: string)` |
 | `registerDisconnectionEvents` | `cb(identifier)` | `cb(identifier)` |
 | mouse / motion | `registerMouseEvents`: `cb(id, vx, vy, proximity)` | `registerImuMotionDataEvents`: `cb(id, [dx, dy, isMouse, [roll, pitch, yaw]])` |
